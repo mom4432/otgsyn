@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MY CHECKER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root, [data-theme="otg"] {
     --accent: #ffd43b;
@@ -68,7 +71,7 @@
     min-height: 100dvh;
     background: var(--bg);
     color: var(--text);
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font: 15px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -322,7 +325,7 @@
     border-radius: 10px;
     color: #fff;
     padding: 11px 12px;
-    font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font: 16px/1.35 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     outline: none;
   }
 
@@ -435,6 +438,42 @@
     overflow-wrap: anywhere;
   }
 
+  #busy, #error {
+    text-align: center;
+  }
+  #copyStatus {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(8px);
+    z-index: 999;
+    margin: 0;
+    padding: 10px 16px;
+    max-width: min(92vw, 520px);
+    background: var(--panel);
+    color: var(--text);
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #copyStatus.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  #copyStatus.warn {
+    border-color: var(--trial);
+    color: var(--trial);
+  }
+  #copyStatus.error {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
   #error {
     color: var(--danger);
     white-space: pre-wrap;
@@ -443,6 +482,9 @@
     overflow-wrap: anywhere;
   }
   #busy { color: var(--accent); margin-top: 10px; font-weight: 700; font-size: 13px; }
+  #busy:empty, #error:empty {
+    display: none;
+  }
   #result[hidden], [hidden], canvas[hidden] { display: none !important; }
 
   .recent-bar {
@@ -558,7 +600,7 @@
     padding: 14px 16px;
     text-align: center;
     color: var(--accent);
-    font-weight: 900;
+    font-weight: 800;
     font-size: clamp(26px, 6.2vw, 46px);
     line-height: 1.1;
     letter-spacing: 0.3px;
@@ -606,7 +648,7 @@
     border-radius: 8px;
     padding: 4px 6px;
     color: #fff;
-    font-weight: 800;
+    font-weight: 700;
     font-size: clamp(16px, 3.1vw, 28px);
     line-height: 1.2;
   }
@@ -1006,6 +1048,32 @@ let activeTz = DEFAULT_TZ;
 let hostSelectionSource = 'default';
 const obscuredFields = { host: false, username: false, password: false };
 const $ = id => document.getElementById(id);
+let toastTimer = null;
+function showToast(msg, durationMs = 2400, tone = '') {
+  const el = $('copyStatus');
+  if (!el) return;
+  el.classList.remove('warn', 'error');
+  if (!msg) {
+    el.classList.remove('show');
+    el.textContent = '';
+    if (toastTimer) clearTimeout(toastTimer);
+    return;
+  }
+  if (tone === 'warn' || tone === 'error') el.classList.add(tone);
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    toastTimer = setTimeout(() => {
+      if (!el.classList.contains('show')) {
+        el.textContent = '';
+        el.classList.remove('warn', 'error');
+      }
+    }, 200);
+  }, durationMs);
+}
+
 
 function isValidTz(tz) {
   try {
@@ -1262,6 +1330,9 @@ function syncDomainExpiryUI() {
 
     populateHostSelect(currentTheme, getHostValue(), hostSelectionSource);
     syncDomainExpiryUI();
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { if (account) drawCard(); });
+}
   })();
 
   domainExpInflight.set(domain, promise);
@@ -1761,7 +1832,7 @@ function drawCard() {
   const ctx = c.getContext('2d');
   const w = c.width, h = c.height;
 
-  const fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
+  const fontFamily = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
 
   ctx.fillStyle = palette.bg;
   ctx.fillRect(0, 0, w, h);
@@ -1787,7 +1858,7 @@ function drawCard() {
   const iconGap = 14;
 
   const measureHeader = (size) => {
-    ctx.font = `900 ${size}px ${fontFamily}`;
+    ctx.font = `800 ${size}px ${fontFamily}`;
     if (!emoji) return { totalW: ctx.measureText(brandName).width, iconW: 0 };
     const iconW = ctx.measureText(emoji).width;
     const nameW = ctx.measureText(brandName).width;
@@ -1822,7 +1893,7 @@ function drawCard() {
   ctx.clip();
 
   const baseSize = 94;
-  const fontSpec = `900 ${baseSize}px ${fontFamily}`;
+  const fontSpec = `800 ${baseSize}px ${fontFamily}`;
   ctx.font = fontSpec;
 
   const sidePad = 18;
@@ -1883,10 +1954,10 @@ function drawCard() {
           : '#ffffff';
 
     let valueSize = baseSize;
-    ctx.font = `900 ${valueSize}px ${fontFamily}`;
+    ctx.font = `700 ${valueSize}px ${fontFamily}`;
     while (valueSize > 56 && ctx.measureText(val).width > maxValueW) {
       valueSize -= 2;
-      ctx.font = `900 ${valueSize}px ${fontFamily}`;
+      ctx.font = `700 ${valueSize}px ${fontFamily}`;
     }
 
     if (ctx.measureText(val).width > maxValueW) {
@@ -1945,7 +2016,7 @@ function downloadCardPng() {
   document.body.append(a);
   a.click();
   a.remove();
-  $('copyStatus').textContent = `Downloaded ${filename}.`;
+  showToast(`Downloaded ${filename}.`);
 }
 
 async function fetchWithTimeout(url, timeoutMs = REQUEST_TIMEOUT_MS) {
@@ -1968,7 +2039,7 @@ $('moreToggle').onclick = () => {
 $('check').onclick = async () => {
   if ($('check').disabled) return;
   $('error').textContent = '';
-  $('copyStatus').textContent = '';
+  showToast('');
   $('calMenu').hidden = true;
   $('addCalBtn').setAttribute('aria-expanded', 'false');
   account = null;
@@ -2126,7 +2197,7 @@ $('clear').onclick = () => {
   $('password').value = '';
   $('error').textContent = '';
   $('busy').textContent = '';
-  $('copyStatus').textContent = '';
+  showToast('');
   $('calMenu').hidden = true;
   $('addCalBtn').setAttribute('aria-expanded', 'false');
   $('result').hidden = true;
@@ -2272,11 +2343,11 @@ $('copyTxt').onclick = async () => {
     const txt = note ? `${header}\n${body}\n\n${note}` : `${header}\n${body}`;
 
     await navigator.clipboard.writeText(txt);
-    $('copyStatus').textContent = noteKey === 'none'
+    showToast(noteKey === 'none'
       ? 'Text copied (no note).'
-      : `Text copied (${NOTE_TAB_LABELS[noteKey]} note).`;
+      : `Text copied (${NOTE_TAB_LABELS[noteKey]} note).`);
   } catch {
-    $('copyStatus').textContent = 'Clipboard permission denied.';
+    showToast('Clipboard permission denied.', 3000, 'error');
   } finally {
     $('copyTxt').disabled = false;
   }
@@ -2294,10 +2365,10 @@ $('copyPng').onclick = async () => {
       $('card').toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/png');
     });
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
-    $('copyStatus').textContent = 'Image copied to clipboard.';
+    showToast('Image copied to clipboard.');
   } catch {
     downloadCardPng();
-    $('copyStatus').textContent = `Clipboard image blocked on this browser—downloaded ${getCardFilename()} instead.`;
+    showToast(`Clipboard image blocked on this browser—downloaded ${getCardFilename()} instead.`, 3600, 'warn');
   } finally {
     $('copyPng').disabled = false;
   }
