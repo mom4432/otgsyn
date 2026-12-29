@@ -166,6 +166,7 @@
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    justify-content: flex-start;
     margin: 12px 0;
   }
 
@@ -280,6 +281,9 @@
     background: #1e2530;
     color: #f1f5f9;
     border: 1px solid #4b586e;
+    min-width: 156px;
+    justify-content: center;
+    text-align: center;
   }
 
   .action-btn:hover:not(:disabled) {
@@ -662,7 +666,7 @@
 <body>
 <main>
   <section class="panel">
-    <div class="panel-head" style="justify-content:flex-end;">
+    <div class="panel-head" style="justify-content:flex-start;">
       <div class="theme-controls">
         <div class="theme-bar" role="group" aria-label="Service theme">
           <button class="theme-btn" type="button" data-theme-choice="otg" aria-pressed="true" aria-label="OTG" title="OTG">🛡️</button>
@@ -706,9 +710,9 @@
     </div>
 
     <div class="actions">
-      <div class="check-pair" style="width:100%;">
-        <button id="check" class="action-btn" type="button" style="flex:1 1 auto;">CHECK ACCOUNT</button>
-        <button id="clear" class="action-btn" type="button" style="flex:1 1 auto;">CLEAR</button>
+      <div class="check-pair">
+        <button id="check" class="action-btn" type="button">CHECK ACCOUNT</button>
+        <button id="clear" class="action-btn" type="button">CLEAR</button>
       </div>
     </div>
 
@@ -774,8 +778,8 @@
         </div>
 
         <div class="actions" style="margin:0;">
-          <button class="secondary" id="downloadPng" type="button">DOWNLOAD PNG</button>
-          <button class="cal-cta" id="addCalBtn" type="button" aria-expanded="false" hidden>
+          <button class="secondary" id="downloadPng" type="button" style="min-width:156px;">DOWNLOAD PNG</button>
+          <button class="cal-cta" id="addCalBtn" type="button" aria-expanded="false" style="min-width:156px;" hidden>
             <span>📅 ADD TO CALENDAR</span>
           </button>
         </div>
