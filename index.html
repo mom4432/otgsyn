@@ -863,24 +863,24 @@ function defaultNotesForTheme(themeKey) {
   const renew = url ? `[**"Renew Subscription"**](${url})` : '**"Renew Subscription"**';
 
   if (themeKey === 'otg') {
-    const footer = `https://discord.com/channels/1452779897364807832/1495315887971111003\nhttps://discord.com/channels/1452779897364807832/1551104791550369794\nhttps://discord.com/channels/1452779897364807832/1483623853875003443\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
+    const activeFooter = `https://discord.com/channels/1452779897364807832/1495315887971111003\nhttps://discord.com/channels/1452779897364807832/1551104791550369794\nhttps://discord.com/channels/1452779897364807832/1483623853875003443\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
     return {
-      trial: `**Note:** Trial Access - Click ${buy} anytime to activate a full sub. Enjoy!\n\n${footer}`,
-      expired: `**Note:** Expired - Click ${renew} to renew. Thanks for being with us!\n\n${footer}`,
-      expiring: `**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!\n\n${footer}`,
-      active: `**Note:** Renew 1 to 2 days before expiry via ${renew} to avoid downtime. Thanks for being with us!\n\n${footer}`,
+      trial: `**Note:** Trial Access - Click ${buy} anytime to activate a full sub. Enjoy!`,
+      expired: `**Note:** Expired - Click ${renew} to renew. Thanks for being with us!`,
+      expiring: `**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!`,
+      active: `**Note:** Renew 1 to 2 days before expiry via ${renew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`,
       custom: `**Note:** Custom note for {host} ({status}).`,
       none: ''
     };
   }
 
   if (themeKey === 'synergy') {
-    const footer = `https://discord.com/channels/1452779897364807832/1538282184077475960\nhttps://discord.com/channels/1452779897364807832/1569686720985698334\nhttps://discord.com/channels/1452779897364807832/1539982736276586626\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
+    const activeFooter = `https://discord.com/channels/1452779897364807832/1538282184077475960\nhttps://discord.com/channels/1452779897364807832/1569686720985698334\nhttps://discord.com/channels/1452779897364807832/1539982736276586626\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
     return {
-      trial: `**Note:** Trial Access - Click ${buy} anytime to activate a full sub. Enjoy!\n\n${footer}`,
-      expired: `**Note:** Expired - Click ${renew} to renew. Thanks for being with us!\n\n${footer}`,
-      expiring: `**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!\n\n${footer}`,
-      active: `**Note:** Renew 1 to 2 days before expiry via ${renew} to avoid downtime. Thanks for being with us!\n\n${footer}`,
+      trial: `**Note:** Trial Access - Click ${buy} anytime to activate a full sub. Enjoy!`,
+      expired: `**Note:** Expired - Click ${renew} to renew. Thanks for being with us!`,
+      expiring: `**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!`,
+      active: `**Note:** Renew 1 to 2 days before expiry via ${renew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`,
       custom: `**Note:** Custom note for {host} ({status}).`,
       none: ''
     };
