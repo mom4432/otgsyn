@@ -391,15 +391,15 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: transparent;
-    color: var(--muted);
-    border: 0;
-    min-height: 0;
-    padding: 4px 2px;
-    font-size: 12px;
+    background: var(--input-bg);
+    color: var(--accent);
+    border: 1px solid var(--input-border);
+    border-radius: 999px;
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 14px;
     font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    cursor: pointer;
   }
 
   .more-toggle:hover { color: var(--accent); }
@@ -683,13 +683,6 @@
       <a id="hostWhoisLink" href="https://www.whois.com/whois/" target="_blank" rel="noopener noreferrer">WHOIS</a>
     </div>
 
-    <div class="actions">
-      <div class="check-pair" style="width:100%;">
-        <button id="check" class="action-btn" type="button" style="flex:1 1 auto;">CHECK ACCOUNT</button>
-        <button id="clear" class="action-btn" type="button" style="flex:1 1 auto;">CLEAR</button>
-      </div>
-    </div>
-
     <div class="mode-tabs" role="tablist" aria-label="Input mode">
       <button id="tabM3u" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="m3uMode">Paste M3U / XC Info</button>
       <button id="tabFields" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="fieldsMode">Enter details separately</button>
@@ -712,44 +705,16 @@
       </div>
     </div>
 
-    <div class="note-trigger-row">
-      <button id="tabNotes" class="link-btn" type="button" aria-expanded="false">Edit copy notes</button>
-    </div>
-
-    <div id="notesDrawer" class="note-box" hidden>
-      <div class="panel-head" style="margin-bottom:4px;">
-        <h2 id="notesDrawerTitle" style="font-size:14px;">Copy Note Templates</h2>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button id="resetServiceNotes" class="secondary note-tab" type="button">Reset</button>
-          <button id="hideNotesDrawer" class="secondary note-tab" type="button">Hide</button>
-        </div>
-      </div>
-      <div class="note-tabs" role="tablist" aria-label="Note status tabs">
-        <button class="note-tab activeTab" type="button" data-note-tab="trial">Trial</button>
-        <button class="note-tab secondary" type="button" data-note-tab="expired">Expired</button>
-        <button class="note-tab secondary" type="button" data-note-tab="expiring">Expiring Soon</button>
-        <button class="note-tab secondary" type="button" data-note-tab="active">Active</button>
-        <button class="note-tab secondary" type="button" data-note-tab="custom">Custom</button>
-        <button class="note-tab secondary" type="button" data-note-tab="none">None</button>
-      </div>
-      <label for="noteEditor" id="noteEditorLabel">Trial note</label>
-      <textarea id="noteEditor" placeholder="Write the note appended to COPY TEXT..."></textarea>
-      <div class="note-meta">
-        <span class="hint" style="margin:0;">Variables: <code>{buy_link}</code>, <code>{renew_link}</code>, <code>{ticket_link}</code>, <code>{status}</code>, <code>{expiry}</code>, <code>{host}</code></span>
-        <span id="noteSaveState" class="hint" style="margin:0;">Saved per service</span>
+    <div class="actions">
+      <div class="check-pair" style="width:100%;">
+        <button id="check" class="action-btn" type="button" style="flex:1 1 auto;">CHECK ACCOUNT</button>
+        <button id="clear" class="action-btn" type="button" style="flex:1 1 auto;">CLEAR</button>
       </div>
     </div>
 
     <div id="busy"></div>
     <div id="error"></div>
 
-    <div id="recentBar" class="recent-bar" hidden>
-      <span class="recent-label">Recent (this tab):</span>
-      <div id="recentList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-      <button id="wipeRecent" class="wipe-btn" type="button">Wipe</button>
-    </div>
-
-    <p class="hint">Direct browser lookup to the selected IPTV host (no backend or proxy). Tap any result field from Host to Expiry to edit before copying.</p>
   </section>
 
   <section class="panel" id="result" hidden>
@@ -758,18 +723,6 @@
       <button class="action-btn" id="copyPng" type="button">COPY IMAGE</button>
     </div>
 
-    <div class="note-override">
-      <label for="noteModeSelect" style="margin:0;">Copy note:</label>
-      <select id="noteModeSelect" aria-label="Copy text note selection">
-        <option value="auto">Auto (by Status)</option>
-        <option value="trial">Trial</option>
-        <option value="expired">Expired</option>
-        <option value="expiring">Expiring Soon</option>
-        <option value="active">Active</option>
-        <option value="custom">Custom</option>
-        <option value="none">None</option>
-      </select>
-    </div>
     <div id="copyStatus" class="hint" aria-live="polite"></div>
 
     <div class="card-frame">
@@ -782,6 +735,44 @@
     <div class="more-section">
       <button id="moreToggle" class="more-toggle" type="button" aria-expanded="false" aria-controls="moreDrawer">More</button>
       <div id="moreDrawer" class="more-drawer" hidden>
+        <div class="note-override" style="margin-bottom:0;">
+          <label for="noteModeSelect" style="margin:0;">Copy note:</label>
+          <select id="noteModeSelect" aria-label="Copy text note selection">
+            <option value="auto">Auto (by Status)</option>
+            <option value="trial">Trial</option>
+            <option value="expired">Expired</option>
+            <option value="expiring">Expiring Soon</option>
+            <option value="active">Active</option>
+            <option value="custom">Custom</option>
+            <option value="none">None</option>
+          </select>
+          <button id="tabNotes" class="link-btn" type="button" aria-expanded="false">Edit copy notes</button>
+        </div>
+
+        <div id="notesDrawer" class="note-box" hidden style="margin:0;">
+          <div class="panel-head" style="margin-bottom:4px;">
+            <h2 id="notesDrawerTitle" style="font-size:14px;">Copy Note Templates</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="resetServiceNotes" class="secondary note-tab" type="button">Reset</button>
+              <button id="hideNotesDrawer" class="secondary note-tab" type="button">Hide</button>
+            </div>
+          </div>
+          <div class="note-tabs" role="tablist" aria-label="Note status tabs">
+            <button class="note-tab activeTab" type="button" data-note-tab="trial">Trial</button>
+            <button class="note-tab secondary" type="button" data-note-tab="expired">Expired</button>
+            <button class="note-tab secondary" type="button" data-note-tab="expiring">Expiring Soon</button>
+            <button class="note-tab secondary" type="button" data-note-tab="active">Active</button>
+            <button class="note-tab secondary" type="button" data-note-tab="custom">Custom</button>
+            <button class="note-tab secondary" type="button" data-note-tab="none">None</button>
+          </div>
+          <label for="noteEditor" id="noteEditorLabel">Trial note</label>
+          <textarea id="noteEditor" placeholder="Write the note appended to COPY TEXT..."></textarea>
+          <div class="note-meta">
+            <span class="hint" style="margin:0;">Variables: <code>{buy_link}</code>, <code>{renew_link}</code>, <code>{ticket_link}</code>, <code>{status}</code>, <code>{expiry}</code>, <code>{host}</code></span>
+            <span id="noteSaveState" class="hint" style="margin:0;">Saved per service</span>
+          </div>
+        </div>
+
         <div class="actions" style="margin:0;">
           <button class="secondary" id="downloadPng" type="button">DOWNLOAD PNG</button>
           <button class="cal-cta" id="addCalBtn" type="button" aria-expanded="false" hidden>
@@ -821,7 +812,6 @@
 const DEFAULT_THEME_KEY = 'line_checker_default_theme';
 const NOTE_TEMPLATES_KEY = 'line_checker_note_templates_v1';
 const TZ_STORAGE_KEY = 'f404_user_tz_v1';
-const SESSION_KEY = 'f404_recent_checks_v1';
 const DEFAULT_TZ = 'America/Los_Angeles';
 const REQUEST_TIMEOUT_MS = 12000;
 
@@ -1128,49 +1118,6 @@ function initTimezoneSelect() {
     }
   };
 }
-
-function loadRecent() {
-  try {
-    const arr = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '[]');
-    return Array.isArray(arr) ? arr : [];
-  } catch { return []; }
-}
-
-function saveRecent(entry) {
-  const list = loadRecent().filter(x => !(x.host === entry.host && x.username === entry.username));
-  list.unshift(entry);
-  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(list.slice(0, 5))); } catch {}
-  renderRecent();
-}
-
-function renderRecent() {
-  const list = loadRecent();
-  $('recentList').replaceChildren();
-  $('recentBar').hidden = list.length === 0;
-  list.forEach(item => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'recent-pill';
-    const themeKey = detectThemeFromHost(item.host);
-    const label = themeKey ? `${THEMES[themeKey].emoji} ${THEMES[themeKey].label}` : 'Line';
-    btn.textContent = `${label} · ${item.username}`;
-    btn.onclick = () => {
-      setMode('fields');
-      const matched = detectThemeFromHost(item.host);
-      if (matched) applyTheme(matched, item.host, 'default');
-      else populateHostSelect(currentTheme, item.host, 'manual');
-      $('username').value = item.username;
-      $('password').value = item.password;
-      $('check').click();
-    };
-    $('recentList').append(btn);
-  });
-}
-
-$('wipeRecent').onclick = () => {
-  try { sessionStorage.removeItem(SESSION_KEY); } catch {}
-  renderRecent();
-};
 
 function syncNoteTabsUI() {
   const palette = THEMES[currentTheme];
@@ -2137,11 +2084,8 @@ $('check').onclick = async () => {
       expSec: Number.isFinite(expSec) && expSec > 0 ? expSec : null
     };
 
-    saveRecent({ host: resolvedHost, username, password });
     render();
-    $('busy').textContent = resolvedHost !== host
-      ? `Live check passed on ${resolvedHost} (upgraded from ${host})`
-      : `Live check passed on ${resolvedHost}`;
+    $('busy').textContent = '';
   } catch (err) {
     $('busy').textContent = '';
     const isMixedContent =
@@ -2356,7 +2300,6 @@ savedDefaultTheme = readSavedDefault();
 applyTheme(savedDefaultTheme || 'otg');
 initTimezoneSelect();
 syncDomainExpiryUI();
-renderRecent();
 </script>
 </body>
 </html>
