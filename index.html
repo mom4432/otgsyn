@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>404Found IPTV Line Checker</title>
+<title>MY CHECKER</title>
 <style>
   :root, [data-theme="otg"] {
     --accent: #ffd43b;
@@ -1381,7 +1381,7 @@ function syncCardHeaderUI() {
 function applyTheme(name, preferredHost = '', source = 'default') {
   currentTheme = THEMES[name] ? name : 'otg';
   document.documentElement.dataset.theme = currentTheme;
-  document.title = '404Found IPTV Line Checker';
+  document.title = 'MY CHECKER';
   document.querySelectorAll('[data-theme-choice]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === currentTheme));
   });
