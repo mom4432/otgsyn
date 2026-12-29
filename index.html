@@ -348,9 +348,67 @@
   }
 
   textarea {
-    min-height: 108px;
+    min-height: 140px;
     resize: vertical;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    gap: 18px;
+    border-bottom: 1px solid var(--input-border);
+    margin: 12px 0 8px;
+    width: 100%;
+  }
+
+  .mode-tab {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    min-height: 36px;
+    padding: 6px 2px 8px;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: -1px;
+  }
+
+  .mode-tab:hover { color: var(--text); }
+
+  .mode-tab[aria-selected="true"] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .more-section {
+    margin-top: 12px;
+    border-top: 1px dashed var(--input-border);
+    padding-top: 10px;
+  }
+
+  .more-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    min-height: 0;
+    padding: 4px 2px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .more-toggle:hover { color: var(--accent); }
+
+  .more-drawer {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .grid {
@@ -604,8 +662,7 @@
 <body>
 <main>
   <section class="panel">
-    <div class="panel-head">
-      <h2>Account input</h2>
+    <div class="panel-head" style="justify-content:flex-end;">
       <div class="theme-controls">
         <div class="theme-bar" role="group" aria-label="Service theme">
           <button class="theme-btn" type="button" data-theme-choice="otg" aria-pressed="true" aria-label="OTG" title="OTG">🛡️</button>
@@ -619,26 +676,30 @@
       </div>
     </div>
 
-    <label for="hostSelect">Host URL</label>
     <select id="hostSelect" aria-label="Host URL"></select>
-    <input id="hostCustom" class="host-custom" value="" placeholder="https://your-provider.com" hidden>
+    <input id="hostCustom" class="host-custom" value="" placeholder="https://your-provider.com" aria-label="Custom host URL" hidden>
     <div id="hostExpLine" class="host-exp-line">
       <span id="hostExpText">Domain expiry: —</span>
       <a id="hostWhoisLink" href="https://www.whois.com/whois/" target="_blank" rel="noopener noreferrer">WHOIS</a>
     </div>
 
-    <div class="tabs">
-      <button id="tabM3u" class="activeTab" type="button">Paste M3U / XC Info</button>
-      <button id="tabFields" class="secondary" type="button">Enter details separately</button>
-      <button id="clearHost" class="secondary" type="button">Clear Host</button>
+    <div class="actions">
+      <div class="check-pair" style="width:100%;">
+        <button id="check" class="action-btn" type="button" style="flex:1 1 auto;">CHECK ACCOUNT</button>
+        <button id="clear" class="action-btn" type="button" style="flex:1 1 auto;">CLEAR</button>
+      </div>
     </div>
 
-    <div id="m3uMode">
-      <label for="m3u">M3U URL or XC info</label>
-      <textarea id="m3u" placeholder="Paste M3U URL, full Discord line message, URL/Username/Password block, or 3 plain lines (host, user, pass)..."></textarea>
+    <div class="mode-tabs" role="tablist" aria-label="Input mode">
+      <button id="tabM3u" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="m3uMode">Paste M3U / XC Info</button>
+      <button id="tabFields" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="fieldsMode">Enter details separately</button>
     </div>
 
-    <div id="fieldsMode" hidden>
+    <div id="m3uMode" role="tabpanel">
+      <textarea id="m3u" aria-label="M3U URL or XC info" placeholder="PASTE HERE"></textarea>
+    </div>
+
+    <div id="fieldsMode" role="tabpanel" hidden>
       <div class="grid">
         <div>
           <label for="username">Username</label>
@@ -679,14 +740,6 @@
       </div>
     </div>
 
-    <div class="actions">
-      <div class="check-pair">
-        <button id="check" class="action-btn" type="button">CHECK ACCOUNT</button>
-        <button id="clear" class="action-btn" type="button">CLEAR</button>
-      </div>
-      <button id="manualCard" class="secondary" type="button">NEW BLANK CARD</button>
-    </div>
-
     <div id="busy"></div>
     <div id="error"></div>
 
@@ -703,32 +756,6 @@
     <div class="actions result-top">
       <button class="action-btn" id="copyTxt" type="button">COPY TEXT</button>
       <button class="action-btn" id="copyPng" type="button">COPY IMAGE</button>
-      <button class="secondary" id="downloadPng" type="button">DOWNLOAD PNG</button>
-      <button class="cal-cta" id="addCalBtn" type="button" aria-expanded="false" hidden>
-        <span>📅 ADD TO CALENDAR</span>
-      </button>
-    </div>
-
-    <div id="calMenu" class="cal-menu" hidden>
-      <div class="cal-row">
-        <label for="tzSelect">Timezone:</label>
-        <select id="tzSelect"></select>
-
-        <label for="calReminderPreset">Reminders:</label>
-        <select id="calReminderPreset">
-          <option value="7,3" selected>7 days &amp; 3 days before</option>
-          <option value="2">2 days before</option>
-          <option value="1">1 day before</option>
-          <option value="none">No reminder</option>
-          <option value="custom">Custom days</option>
-        </select>
-        <input id="calCustomDays" class="cal-custom-days" type="text" placeholder="e.g. 10, 5, 1" hidden>
-      </div>
-      <div class="cal-menu-btns">
-        <button id="calGoogle" class="secondary" type="button">Google Calendar (Android / Web)</button>
-        <button id="calIcs" class="primary" type="button">Download Apple / iOS / Outlook (.ics)</button>
-      </div>
-      <p class="hint" style="margin:0;">Expiry dates, countdowns, and calendar events use your selected timezone. Custom reminder days apply to the .ics download.</p>
     </div>
 
     <div class="note-override">
@@ -749,6 +776,40 @@
       <div id="cardHeader" class="card-header"></div>
       <div class="sheet">
         <div id="resultRows"></div>
+      </div>
+    </div>
+
+    <div class="more-section">
+      <button id="moreToggle" class="more-toggle" type="button" aria-expanded="false" aria-controls="moreDrawer">More</button>
+      <div id="moreDrawer" class="more-drawer" hidden>
+        <div class="actions" style="margin:0;">
+          <button class="secondary" id="downloadPng" type="button">DOWNLOAD PNG</button>
+          <button class="cal-cta" id="addCalBtn" type="button" aria-expanded="false" hidden>
+            <span>📅 ADD TO CALENDAR</span>
+          </button>
+        </div>
+
+        <div id="calMenu" class="cal-menu" hidden>
+          <div class="cal-row">
+            <label for="tzSelect">Timezone:</label>
+            <select id="tzSelect"></select>
+
+            <label for="calReminderPreset">Reminders:</label>
+            <select id="calReminderPreset">
+              <option value="7,3" selected>7 days &amp; 3 days before</option>
+              <option value="2">2 days before</option>
+              <option value="1">1 day before</option>
+              <option value="none">No reminder</option>
+              <option value="custom">Custom days</option>
+            </select>
+            <input id="calCustomDays" class="cal-custom-days" type="text" placeholder="e.g. 10, 5, 1" hidden>
+          </div>
+          <div class="cal-menu-btns">
+            <button id="calGoogle" class="secondary" type="button">Google Calendar (Android / Web)</button>
+            <button id="calIcs" class="primary" type="button">Download Apple / iOS / Outlook (.ics)</button>
+          </div>
+          <p class="hint" style="margin:0;">Expiry dates, countdowns, and calendar events use your selected timezone. Custom reminder days apply to the .ics download.</p>
+        </div>
       </div>
     </div>
 
@@ -1255,16 +1316,10 @@ function populateHostSelect(themeKey, preferredHost = '', source = 'default') {
   const sel = $('hostSelect');
   sel.replaceChildren();
 
-  const expCache = readDomainExpCache();
   palette.hosts.forEach(url => {
     const opt = document.createElement('option');
     opt.value = url;
-    const dom = registrableDomain(url);
-    const hit = dom ? expCache[dom] : null;
-    const expTag = hit && (Date.now() - hit.checkedAt < DOMAIN_EXP_TTL_MS) && hit.expiry
-      ? ` — exp ${hit.expiry}`
-      : '';
-    opt.textContent = `${url}${expTag}`;
+    opt.textContent = url;
     sel.append(opt);
   });
 
@@ -1432,19 +1487,12 @@ function setMode(next) {
   mode = next;
   $('m3uMode').hidden = next !== 'm3u';
   $('fieldsMode').hidden = next !== 'fields';
-  $('tabM3u').className = next === 'm3u' ? 'activeTab' : 'secondary';
-  $('tabFields').className = next === 'fields' ? 'activeTab' : 'secondary';
+  $('tabM3u').setAttribute('aria-selected', String(next === 'm3u'));
+  $('tabFields').setAttribute('aria-selected', String(next === 'fields'));
 }
 
 $('tabM3u').onclick = () => setMode('m3u');
 $('tabFields').onclick = () => setMode('fields');
-$('clearHost').onclick = () => {
-  $('hostSelect').value = CUSTOM_HOST_VALUE;
-  $('hostCustom').hidden = false;
-  $('hostCustom').value = '';
-  hostSelectionSource = 'manual';
-  $('hostCustom').focus();
-};
 
 function formatConnections(acc) {
   const active = String(acc?.active_connections ?? '').trim();
@@ -1954,24 +2002,11 @@ async function fetchWithTimeout(url, timeoutMs = REQUEST_TIMEOUT_MS) {
   }
 }
 
-$('manualCard').onclick = () => {
-  $('error').textContent = '';
-  $('copyStatus').textContent = '';
-  $('calMenu').hidden = true;
-  $('addCalBtn').setAttribute('aria-expanded', 'false');
-  lastRawInfo = null;
-  account = {
-    host: getHostValue() || '',
-    username: $('username').value.trim() || '',
-    password: $('password').value.trim() || '',
-    max_connections: '',
-    active_connections: '',
-    status: 'ACTIVE',
-    created: '',
-    expiry: '',
-    expSec: null
-  };
-  render();
+$('moreToggle').onclick = () => {
+  const nextHidden = !$('moreDrawer').hidden;
+  $('moreDrawer').hidden = nextHidden;
+  $('moreToggle').setAttribute('aria-expanded', String(!nextHidden));
+  $('moreToggle').textContent = nextHidden ? 'More' : 'Less';
 };
 
 $('check').onclick = async () => {
