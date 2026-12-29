@@ -226,6 +226,7 @@
   .note-override {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 8px;
     flex-wrap: wrap;
     margin-bottom: 10px;
@@ -394,24 +395,30 @@
   .more-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: var(--input-bg);
-    color: var(--accent);
-    border: 1px solid var(--input-border);
-    border-radius: 999px;
-    min-height: 36px;
-    padding: 6px 14px;
-    font-size: 14px;
-    font-weight: 700;
+    justify-content: center;
+    background: #1e2530;
+    color: #f1f5f9;
+    border: 1px solid #4b586e;
+    border-radius: 10px;
+    min-height: 42px;
+    min-width: 156px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 800;
     cursor: pointer;
+    text-align: center;
   }
 
-  .more-toggle:hover { color: var(--accent); }
+  .more-toggle:hover:not(:disabled) {
+    background: #2a3444;
+    border-color: #7c8ca5;
+  }
 
   .more-drawer {
     margin-top: 10px;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 10px;
   }
 
@@ -737,7 +744,7 @@
     </div>
 
     <div class="more-section">
-      <button id="moreToggle" class="more-toggle" type="button" aria-expanded="false" aria-controls="moreDrawer">More</button>
+      <button id="moreToggle" class="action-btn" type="button" aria-expanded="false" aria-controls="moreDrawer">MORE</button>
       <div id="moreDrawer" class="more-drawer" hidden>
         <div class="note-override" style="margin-bottom:0;">
           <label for="noteModeSelect" style="margin:0;">Copy note:</label>
@@ -750,7 +757,7 @@
             <option value="custom">Custom</option>
             <option value="none">None</option>
           </select>
-          <button id="tabNotes" class="link-btn" type="button" aria-expanded="false">Edit copy notes</button>
+          <button id="tabNotes" class="action-btn" type="button" aria-expanded="false">EDIT COPY NOTES</button>
         </div>
 
         <div id="notesDrawer" class="note-box" hidden style="margin:0;">
@@ -777,11 +784,9 @@
           </div>
         </div>
 
-        <div class="actions" style="margin:0;">
-          <button class="secondary" id="downloadPng" type="button" style="min-width:156px;">DOWNLOAD PNG</button>
-          <button class="cal-cta" id="addCalBtn" type="button" aria-expanded="false" style="min-width:156px;" hidden>
-            <span>📅 ADD TO CALENDAR</span>
-          </button>
+        <div class="actions" style="margin:0; justify-content:flex-start;">
+          <button class="action-btn" id="downloadPng" type="button">DOWNLOAD PNG</button>
+          <button class="action-btn" id="addCalBtn" type="button" aria-expanded="false" hidden>ADD TO CALENDAR</button>
         </div>
 
         <div id="calMenu" class="cal-menu" hidden>
@@ -1143,7 +1148,7 @@ function setNotesOpen(open) {
   notesOpen = open;
   $('notesDrawer').hidden = !open;
   $('tabNotes').setAttribute('aria-expanded', String(open));
-  $('tabNotes').textContent = open ? 'Hide copy notes' : 'Edit copy notes';
+  $('tabNotes').textContent = open ? 'HIDE COPY NOTES' : 'EDIT COPY NOTES';
   if (open) syncNoteTabsUI();
 }
 
@@ -1957,7 +1962,7 @@ $('moreToggle').onclick = () => {
   const nextHidden = !$('moreDrawer').hidden;
   $('moreDrawer').hidden = nextHidden;
   $('moreToggle').setAttribute('aria-expanded', String(!nextHidden));
-  $('moreToggle').textContent = nextHidden ? 'More' : 'Less';
+  $('moreToggle').textContent = nextHidden ? 'MORE' : 'LESS';
 };
 
 $('check').onclick = async () => {
