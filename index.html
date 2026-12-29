@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="otg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>404Found IPTV Line Checker</title>
+<style>
+  :root, [data-theme="otg"] {
+    --accent: #ffd43b;
+    --line: #dfb016;
+    --bg: #060502;
+    --panel: #0c0a04;
+    --input-bg: #141006;
+    --input-border: #47380d;
+    --text: #fcfaf3;
+    --muted: #a4986c;
+    --ok: #38e56b;
+    --trial: #ff9f43;
+    --danger: #ff7b89;
+  }
+
+  [data-theme="synergy"] {
+    --accent: #00f0ff;
+    --line: #00d4e8;
+    --bg: #020506;
+    --panel: #04090b;
+    --input-bg: #061013;
+    --input-border: #123c44;
+    --text: #f3fbfc;
+    --muted: #6c9ea4;
+    --ok: #38e56b;
+    --trial: #ff9f43;
+    --danger: #ff7b89;
+  }
+
+  [data-theme="unicron"] {
+    --accent: #ff4d6d;
+    --line: #d62849;
+    --bg: #070203;
+    --panel: #0d0406;
+    --input-bg: #16070a;
+    --input-border: #4d1420;
+    --text: #fcf3f5;
+    --muted: #a46c76;
+    --ok: #38e56b;
+    --trial: #ff9f43;
+    --danger: #ff9eb0;
+  }
+
+  [data-theme="phantom"] {
+    --accent: #e2e8f0;
+    --line: #94a3b8;
+    --bg: #040608;
+    --panel: #090c10;
+    --input-bg: #10151c;
+    --input-border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --ok: #38e56b;
+    --trial: #ff9f43;
+    --danger: #ff7b89;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 24px auto;
+    padding: 0 max(14px, env(safe-area-inset-left)) calc(44px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-right));
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 3px solid var(--line);
+    border-radius: 24px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: nowrap;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--accent);
+    letter-spacing: 0.4px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .theme-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .theme-controls::-webkit-scrollbar { display: none; }
+
+  .theme-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .theme-btn, .star-btn {
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+
+  .theme-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: #050505;
+    border-color: var(--accent);
+  }
+
+  .star-btn {
+    width: 36px;
+    padding: 0;
+    font-size: 16px;
+    color: var(--accent);
+  }
+
+  .star-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: #050505;
+    border-color: var(--accent);
+  }
+
+  .tabs, .actions, .note-tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+
+  .note-trigger-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+
+  .link-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    min-height: 0;
+    padding: 2px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .link-btn:hover { color: var(--accent); }
+
+  .note-tabs {
+    gap: 6px;
+    margin: 8px 0 10px;
+  }
+
+  .note-tab {
+    min-height: 34px;
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .note-box {
+    border: 1px solid var(--input-border);
+    border-radius: 14px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.015);
+    margin: 10px 0 12px;
+  }
+
+  .note-box textarea {
+    min-height: 76px;
+  }
+
+  .note-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .note-override {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .note-override select {
+    width: auto;
+    min-width: 190px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  .check-pair {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .result-top {
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+
+  button {
+    border: 0;
+    border-radius: 10px;
+    min-height: 42px;
+    padding: 10px 15px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .primary, .activeTab {
+    background: var(--accent);
+    color: #050505;
+  }
+
+  .secondary {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+  }
+
+  .action-btn {
+    background: #1e2530;
+    color: #f1f5f9;
+    border: 1px solid #4b586e;
+  }
+
+  .action-btn:hover:not(:disabled) {
+    background: #2a3444;
+    border-color: #7c8ca5;
+  }
+
+  .cal-cta {
+    background: linear-gradient(135deg, #134e4a 0%, #0f766e 100%);
+    color: #f0fdfa;
+    border: 2px solid #5eead4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .cal-cta:hover:not(:disabled) {
+    background: linear-gradient(135deg, #115e59 0%, #0d9488 100%);
+  }
+
+  label {
+    display: block;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+    margin: 10px 0 5px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    color: #fff;
+    padding: 11px 12px;
+    font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+  .host-custom {
+    margin-top: 8px;
+  }
+
+  .host-exp-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .host-exp-line a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .host-exp-line a:hover {
+    text-decoration: underline;
+  }
+
+  textarea {
+    min-height: 108px;
+    resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  #error {
+    color: var(--danger);
+    white-space: pre-wrap;
+    margin-top: 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  #busy { color: var(--accent); margin-top: 10px; font-weight: 700; font-size: 13px; }
+  #result[hidden], [hidden], canvas[hidden] { display: none !important; }
+
+  .recent-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--input-border);
+  }
+  .recent-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .recent-pill {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+  }
+  .recent-pill:hover { border-color: var(--accent); }
+  .wipe-btn {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 11px;
+    margin-left: auto;
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid rgba(255, 123, 137, 0.45);
+    border-radius: 999px;
+  }
+
+  .cal-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 8px 0 12px;
+    padding: 14px;
+    background: var(--input-bg);
+    border: 2px solid #2dd4bf;
+    border-radius: 14px;
+  }
+  .cal-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cal-row label {
+    margin: 0;
+    font-size: 12px;
+    color: #ccfbf1;
+  }
+  .cal-row select {
+    width: auto;
+    min-width: 170px;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .cal-custom-days {
+    width: 150px;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .cal-menu-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cal-menu button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .countdown-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .countdown-pill.status-ok { color: var(--ok); }
+  .countdown-pill.status-trial { color: var(--trial); }
+  .countdown-pill.status-danger { color: var(--danger); }
+
+  .card-frame {
+    background: var(--bg);
+    border: 3px solid var(--accent);
+    border-radius: 24px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-header {
+    background: var(--bg);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 14px 16px;
+    text-align: center;
+    color: var(--accent);
+    font-weight: 900;
+    font-size: clamp(26px, 6.2vw, 46px);
+    line-height: 1.1;
+    letter-spacing: 0.3px;
+  }
+
+  .sheet {
+    background: var(--bg);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(126px, 31%) 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .row:last-child { border-bottom: 0; }
+
+  .row-label {
+    color: var(--accent);
+    font-weight: 800;
+    font-size: clamp(16px, 3.2vw, 29px);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .row-right {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .row-input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 4px 6px;
+    color: #fff;
+    font-weight: 800;
+    font-size: clamp(16px, 3.1vw, 28px);
+    line-height: 1.2;
+  }
+
+  .row-input:hover {
+    border-color: var(--input-border);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .row-input:focus {
+    border-color: var(--accent);
+    background: var(--input-bg);
+  }
+
+  .row-input.status-ok { color: var(--ok); }
+  .row-input.status-trial { color: var(--trial); }
+  .row-input.status-danger { color: var(--danger); }
+
+  .mask-toggle {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    font-size: 13px;
+    background: var(--input-bg);
+    color: var(--accent);
+    border: 1px solid var(--input-border);
+    border-radius: 7px;
+  }
+
+  .mask-toggle[aria-pressed="true"] {
+    background: var(--accent);
+    color: #050505;
+  }
+
+  @media (max-width: 720px) {
+    main { margin: 12px auto; }
+    .panel { border-width: 2px; border-radius: 18px; padding: 14px; margin: 12px 0; }
+    .grid { grid-template-columns: 1fr; }
+    .tabs button, .actions button, .check-pair button { flex: 1 1 auto; }
+    .card-frame { border-width: 2px; border-radius: 18px; padding: 10px; gap: 10px; }
+    .card-header { border-radius: 14px; padding: 12px 12px; font-size: clamp(25px, 7.2vw, 34px); }
+    .sheet { border-radius: 14px; }
+    .sheet .row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 9px 12px;
+    }
+    .sheet .row-label {
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      opacity: 0.9;
+    }
+    .sheet .row-input {
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 4px;
+    }
+    .mask-toggle { flex: 0 0 32px; width: 32px; height: 30px; min-height: 30px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Account input</h2>
+      <div class="theme-controls">
+        <div class="theme-bar" role="group" aria-label="Service theme">
+          <button class="theme-btn" type="button" data-theme-choice="otg" aria-pressed="true" aria-label="OTG" title="OTG">🛡️</button>
+          <button class="theme-btn" type="button" data-theme-choice="synergy" aria-pressed="false" aria-label="Synergy" title="Synergy">🌀</button>
+          <button class="theme-btn" type="button" data-theme-choice="unicron" aria-pressed="false" aria-label="uNiCRoN" title="uNiCRoN">💫</button>
+          <button class="theme-btn" type="button" data-theme-choice="phantom" aria-pressed="false" aria-label="Phantom" title="Phantom">🔅</button>
+        </div>
+        <button id="starDefault" class="star-btn" type="button" aria-pressed="false" aria-label="Set default theme" title="Set current theme as default on open">
+          <span id="starIcon">☆</span>
+        </button>
+      </div>
+    </div>
+
+    <label for="hostSelect">Host URL</label>
+    <select id="hostSelect" aria-label="Host URL"></select>
+    <input id="hostCustom" class="host-custom" value="" placeholder="https://your-provider.com" hidden>
+    <div id="hostExpLine" class="host-exp-line">
+      <span id="hostExpText">Domain expiry: —</span>
+      <a id="hostWhoisLink" href="https://www.whois.com/whois/" target="_blank" rel="noopener noreferrer">WHOIS</a>
+    </div>
+
+    <div class="tabs">
+      <button id="tabM3u" class="activeTab" type="button">Paste M3U / XC Info</button>
+      <button id="tabFields" class="secondary" type="button">Enter details separately</button>
+      <button id="clearHost" class="secondary" type="button">Clear Host</button>
+    </div>
+
+    <div id="m3uMode">
+      <label for="m3u">M3U URL or XC info</label>
+      <textarea id="m3u" placeholder="Paste M3U URL, full Discord line message, URL/Username/Password block, or 3 plain lines (host, user, pass)..."></textarea>
+    </div>
+
+    <div id="fieldsMode" hidden>
+      <div class="grid">
+        <div>
+          <label for="username">Username</label>
+          <input id="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Username">
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Password">
+        </div>
+      </div>
+    </div>
+
+    <div class="note-trigger-row">
+      <button id="tabNotes" class="link-btn" type="button" aria-expanded="false">Edit copy notes</button>
+    </div>
+
+    <div id="notesDrawer" class="note-box" hidden>
+      <div class="panel-head" style="margin-bottom:4px;">
+        <h2 id="notesDrawerTitle" style="font-size:14px;">Copy Note Templates</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="resetServiceNotes" class="secondary note-tab" type="button">Reset</button>
+          <button id="hideNotesDrawer" class="secondary note-tab" type="button">Hide</button>
+        </div>
+      </div>
+      <div class="note-tabs" role="tablist" aria-label="Note status tabs">
+        <button class="note-tab activeTab" type="button" data-note-tab="trial">Trial</button>
+        <button class="note-tab secondary" type="button" data-note-tab="expired">Expired</button>
+        <button class="note-tab secondary" type="button" data-note-tab="expiring">Expiring Soon</button>
+        <button class="note-tab secondary" type="button" data-note-tab="active">Active</button>
+        <button class="note-tab secondary" type="button" data-note-tab="custom">Custom</button>
+        <button class="note-tab secondary" type="button" data-note-tab="none">None</button>
+      </div>
+      <label for="noteEditor" id="noteEditorLabel">Trial note</label>
+      <textarea id="noteEditor" placeholder="Write the note appended to COPY TEXT..."></textarea>
+      <div class="note-meta">
+        <span class="hint" style="margin:0;">Variables: <code>{buy_link}</code>, <code>{renew_link}</code>, <code>{ticket_link}</code>, <code>{status}</code>, <code>{expiry}</code>, <code>{host}</code></span>
+        <span id="noteSaveState" class="hint" style="margin:0;">Saved per service</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="check-pair">
+        <button id="check" class="action-btn" type="button">CHECK ACCOUNT</button>
+        <button id="clear" class="action-btn" type="button">CLEAR</button>
+      </div>
+      <button id="manualCard" class="secondary" type="button">NEW BLANK CARD</button>
+    </div>
+
+    <div id="busy"></div>
+    <div id="error"></div>
+
+    <div id="recentBar" class="recent-bar" hidden>
+      <span class="recent-label">Recent (this tab):</span>
+      <div id="recentList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <button id="wipeRecent" class="wipe-btn" type="button">Wipe</button>
+    </div>
+
+    <p class="hint">Direct browser lookup to the selected IPTV host (no backend or proxy). Tap any result field from Host to Expiry to edit before copying.</p>
+  </section>
+
+  <section class="panel" id="result" hidden>
+    <div class="actions result-top">
+      <button class="action-btn" id="copyTxt" type="button">COPY TEXT</button>
+      <button class="action-btn" id="copyPng" type="button">COPY IMAGE</button>
+      <button class="secondary" id="downloadPng" type="button">DOWNLOAD PNG</button>
+      <button class="cal-cta" id="addCalBtn" type="button" aria-expanded="false" hidden>
+        <span>📅 ADD TO CALENDAR</span>
+      </button>
+    </div>
+
+    <div id="calMenu" class="cal-menu" hidden>
+      <div class="cal-row">
+        <label for="tzSelect">Timezone:</label>
+        <select id="tzSelect"></select>
+
+        <label for="calReminderPreset">Reminders:</label>
+        <select id="calReminderPreset">
+          <option value="7,3" selected>7 days &amp; 3 days before</option>
+          <option value="2">2 days before</option>
+          <option value="1">1 day before</option>
+          <option value="none">No reminder</option>
+          <option value="custom">Custom days</option>
+        </select>
+        <input id="calCustomDays" class="cal-custom-days" type="text" placeholder="e.g. 10, 5, 1" hidden>
+      </div>
+      <div class="cal-menu-btns">
+        <button id="calGoogle" class="secondary" type="button">Google Calendar (Android / Web)</button>
+        <button id="calIcs" class="primary" type="button">Download Apple / iOS / Outlook (.ics)</button>
+      </div>
+      <p class="hint" style="margin:0;">Expiry dates, countdowns, and calendar events use your selected timezone. Custom reminder days apply to the .ics download.</p>
+    </div>
+
+    <div class="note-override">
+      <label for="noteModeSelect" style="margin:0;">Copy note:</label>
+      <select id="noteModeSelect" aria-label="Copy text note selection">
+        <option value="auto">Auto (by Status)</option>
+        <option value="trial">Trial</option>
+        <option value="expired">Expired</option>
+        <option value="expiring">Expiring Soon</option>
+        <option value="active">Active</option>
+        <option value="custom">Custom</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+    <div id="copyStatus" class="hint" aria-live="polite"></div>
+
+    <div class="card-frame">
+      <div id="cardHeader" class="card-header"></div>
+      <div class="sheet">
+        <div id="resultRows"></div>
+      </div>
+    </div>
+
+    <canvas id="card" width="1280" height="1120" hidden></canvas>
+  </section>
+</main>
+
+<script>
+const DEFAULT_THEME_KEY = 'line_checker_default_theme';
+const NOTE_TEMPLATES_KEY = 'line_checker_note_templates_v1';
+const TZ_STORAGE_KEY = 'f404_user_tz_v1';
+const SESSION_KEY = 'f404_recent_checks_v1';
+const DEFAULT_TZ = 'America/Los_Angeles';
+const REQUEST_TIMEOUT_MS = 12000;
+
+const COMMON_TZS = [
+  ['America/Los_Angeles', 'US Pacific (PST/PDT)'],
+  ['America/Denver', 'US Mountain (MST/MDT)'],
+  ['America/Chicago', 'US Central (CST/CDT)'],
+  ['America/New_York', 'US Eastern (EST/EDT)'],
+  ['America/Anchorage', 'US Alaska'],
+  ['Pacific/Honolulu', 'US Hawaii'],
+  ['America/Vancouver', 'Canada Pacific'],
+  ['America/Edmonton', 'Canada Mountain'],
+  ['America/Winnipeg', 'Canada Central'],
+  ['America/Toronto', 'Canada Eastern'],
+  ['America/Halifax', 'Canada Atlantic'],
+  ['America/St_Johns', 'Canada Newfoundland'],
+  ['Europe/London', 'UK (GMT/BST)'],
+  ['Europe/Berlin', 'Central Europe'],
+  ['UTC', 'UTC']
+];
+
+const THEMES = {
+  otg: {
+    label: 'OTG',
+    cardLabel: 'OFFtheGRiD',
+    emoji: '🛡️',
+    accent: '#ffd43b',
+    line: '#dfb016',
+    bg: '#060502',
+    ok: '#38e56b',
+    trial: '#ff9f43',
+    danger: '#ff7b89',
+    ticketUrl: 'https://discord.com/channels/1452779897364807832/1452885694799417444',
+    hosts: [
+      'https://otg-tv.xyz',
+      'https://otg-trial.xyz',
+      'https://otg-tv.online',
+      'https://offthegrid-tv.xyz',
+      'https://bp-v2.net',
+      'https://darkfiber.live',
+      'https://zero-day.pro',
+      'https://404grid.pro'
+    ]
+  },
+  synergy: {
+    label: 'SYNERGY',
+    cardLabel: 'SYNERGY',
+    copyLabel: 'Synergy',
+    emoji: '🌀',
+    accent: '#00f0ff',
+    line: '#00d4e8',
+    bg: '#020506',
+    ok: '#38e56b',
+    trial: '#ff9f43',
+    danger: '#ff7b89',
+    ticketUrl: 'https://discord.com/channels/1452779897364807832/1536894650013454336',
+    hosts: [
+      'https://synergy-tv.com',
+      'https://aether-black.site',
+      'https://synergy-live.online',
+      'https://havoc-app.xyz'
+    ]
+  },
+  unicron: {
+    label: 'uNiCRoN',
+    cardLabel: 'UNICRON',
+    emoji: '💫',
+    accent: '#ff4d6d',
+    line: '#d62849',
+    bg: '#070203',
+    ok: '#38e56b',
+    trial: '#ff9f43',
+    danger: '#ff9eb0',
+    hosts: [
+      'https://unicron.silvermist.top',
+      'https://tvforanyone.zorvia.top'
+    ]
+  },
+  phantom: {
+    label: 'Phantom',
+    cardLabel: 'PHANTOM',
+    emoji: '🔅',
+    accent: '#e2e8f0',
+    line: '#94a3b8',
+    bg: '#040608',
+    ok: '#38e56b',
+    trial: '#ff9f43',
+    danger: '#ff7b89',
+    hosts: [
+      'https://login.sancmircdn.com',
+      'https://664.silksurfer.com',
+      'https://u.veiltheworld.com'
+    ]
+  }
+};
+
+function defaultNotesForTheme(themeKey) {
+  const url = THEMES[themeKey]?.ticketUrl || '';
+  const buy = url ? `[**"Buy Subscription"**](${url})` : '**"Buy Subscription"**';
+  const renew = url ? `[**"Renew Subscription"**](${url})` : '**"Renew Subscription"**';
+  return {
+    trial: `**Note:** Trial access - click ${buy} to activate a full sub.`,
+    expired: `**Note:** Expired - hit ${renew} to renew.`,
+    expiring: `**Note:** Expiring soon ({expiry}) - renew via ${renew} to avoid downtime.`,
+    active: `**Note:** Renew 1–2 days before expiry via ${renew} to avoid downtime.`,
+    custom: `**Note:** Custom note for {host} ({status}).`,
+    none: ''
+  };
+}
+
+const NOTE_TAB_LABELS = {
+  trial: 'Trial',
+  expired: 'Expired',
+  expiring: 'Expiring Soon',
+  active: 'Active',
+  custom: 'Custom',
+  none: 'None'
+};
+
+function loadNoteTemplates() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(NOTE_TEMPLATES_KEY) || '{}') || {};
+  } catch {
+    saved = {};
+  }
+  const merged = {};
+  Object.keys(THEMES).forEach(key => {
+    const base = defaultNotesForTheme(key);
+    const entry = saved[key] && typeof saved[key] === 'object' ? saved[key] : {};
+    merged[key] = {
+      trial: typeof entry.trial === 'string' ? entry.trial : base.trial,
+      expired: typeof entry.expired === 'string' ? entry.expired : base.expired,
+      expiring: typeof entry.expiring === 'string' ? entry.expiring : base.expiring,
+      active: typeof entry.active === 'string' ? entry.active : base.active,
+      custom: typeof entry.custom === 'string' ? entry.custom : base.custom,
+      none: typeof entry.none === 'string' ? entry.none : base.none
+    };
+  });
+  return merged;
+}
+
+function saveNoteTemplates() {
+  try {
+    localStorage.setItem(NOTE_TEMPLATES_KEY, JSON.stringify(noteTemplates));
+  } catch {}
+}
+
+const CUSTOM_HOST_VALUE = '__custom__';
+
+let currentTheme = 'otg';
+let savedDefaultTheme = null;
+let noteTemplates = loadNoteTemplates();
+let activeNoteTab = 'trial';
+let notesOpen = false;
+let account = null, lastRawInfo = null, mode = 'm3u';
+let activeTz = DEFAULT_TZ;
+let hostSelectionSource = 'default';
+const obscuredFields = { host: false, username: false, password: false };
+const $ = id => document.getElementById(id);
+
+function isValidTz(tz) {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function tzDateParts(sec, tz = activeTz) {
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(new Date(sec * 1000)).map(p => [p.type, p.value]));
+  return { y: Number(parts.year), m: Number(parts.month), d: Number(parts.day) };
+}
+
+function daysUntilExp(expSec) {
+  if (!Number.isFinite(expSec) || expSec <= 0) return null;
+  const exp = tzDateParts(expSec);
+  const now = tzDateParts(Math.floor(Date.now() / 1000));
+  return Math.floor(
+    (Date.UTC(exp.y, exp.m - 1, exp.d) - Date.UTC(now.y, now.m - 1, now.d)) / 86400000
+  );
+}
+
+function daysInMonthUtc(year, month1Based) {
+  return new Date(Date.UTC(year, month1Based, 0)).getUTCDate();
+}
+
+function formatYmdBreakdown(startParts, endParts) {
+  let y = endParts.y - startParts.y;
+  let m = endParts.m - startParts.m;
+  let d = endParts.d - startParts.d;
+
+  if (d < 0) {
+    const prevMonth = endParts.m === 1 ? 12 : endParts.m - 1;
+    const prevYear = endParts.m === 1 ? endParts.y - 1 : endParts.y;
+    d += daysInMonthUtc(prevYear, prevMonth);
+    m -= 1;
+  }
+  if (m < 0) {
+    m += 12;
+    y -= 1;
+  }
+
+  const parts = [];
+  if (y > 0) parts.push(`${y} ${y === 1 ? 'yr' : 'yrs'}`);
+  if (m > 0) parts.push(`${m} ${m === 1 ? 'mo' : 'mos'}`);
+  if (d > 0) parts.push(`${d} ${d === 1 ? 'day' : 'days'}`);
+  return parts.join(', ');
+}
+
+function countdownLabel(expSec) {
+  const days = daysUntilExp(expSec);
+  if (days === null) return '';
+  if (days === 0) return 'Expires today';
+
+  const exp = tzDateParts(expSec);
+  const now = tzDateParts(Math.floor(Date.now() / 1000));
+
+  if (days > 0) {
+    const span = formatYmdBreakdown(now, exp);
+    return span ? `${span} left` : 'Expires today';
+  }
+  const span = formatYmdBreakdown(exp, now);
+  return span ? `Expired ${span} ago` : 'Expired today';
+}
+
+function initTimezoneSelect() {
+  const sel = $('tzSelect');
+  const saved = (() => {
+    try { return localStorage.getItem(TZ_STORAGE_KEY) || ''; } catch { return ''; }
+  })();
+  activeTz = isValidTz(saved) ? saved : DEFAULT_TZ;
+
+  const known = new Set(COMMON_TZS.map(([id]) => id));
+  const allIds = typeof Intl.supportedValuesOf === 'function'
+    ? Intl.supportedValuesOf('timeZone')
+    : [];
+
+  const commonGroup = document.createElement('optgroup');
+  commonGroup.label = 'Common';
+  COMMON_TZS.forEach(([id, label]) => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = `${label} (${id})`;
+    commonGroup.append(opt);
+  });
+  sel.append(commonGroup);
+
+  const extraIds = allIds.filter(id => !known.has(id));
+  if (extraIds.length) {
+    const allGroup = document.createElement('optgroup');
+    allGroup.label = 'All Timezones';
+    extraIds.forEach(id => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = id;
+      allGroup.append(opt);
+    });
+    sel.append(allGroup);
+  }
+
+  sel.value = activeTz;
+  sel.onchange = () => {
+    if (!isValidTz(sel.value)) return;
+    activeTz = sel.value;
+    try { localStorage.setItem(TZ_STORAGE_KEY, activeTz); } catch {}
+    if (account && lastRawInfo) {
+      account.created = formatDateShort(lastRawInfo.created_at);
+      account.expiry = formatDateShort(account.expSec);
+      account.status = computeStatusFromInfo(lastRawInfo, account.expSec);
+      render();
+    }
+  };
+}
+
+function loadRecent() {
+  try {
+    const arr = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+
+function saveRecent(entry) {
+  const list = loadRecent().filter(x => !(x.host === entry.host && x.username === entry.username));
+  list.unshift(entry);
+  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(list.slice(0, 5))); } catch {}
+  renderRecent();
+}
+
+function renderRecent() {
+  const list = loadRecent();
+  $('recentList').replaceChildren();
+  $('recentBar').hidden = list.length === 0;
+  list.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'recent-pill';
+    const themeKey = detectThemeFromHost(item.host);
+    const label = themeKey ? `${THEMES[themeKey].emoji} ${THEMES[themeKey].label}` : 'Line';
+    btn.textContent = `${label} · ${item.username}`;
+    btn.onclick = () => {
+      setMode('fields');
+      const matched = detectThemeFromHost(item.host);
+      if (matched) applyTheme(matched, item.host, 'default');
+      else populateHostSelect(currentTheme, item.host, 'manual');
+      $('username').value = item.username;
+      $('password').value = item.password;
+      $('check').click();
+    };
+    $('recentList').append(btn);
+  });
+}
+
+$('wipeRecent').onclick = () => {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+  renderRecent();
+};
+
+function syncNoteTabsUI() {
+  const palette = THEMES[currentTheme];
+  $('notesDrawerTitle').textContent = `${palette.emoji} ${palette.label} Copy Note Templates`;
+  document.querySelectorAll('[data-note-tab]').forEach(btn => {
+    const isActive = btn.dataset.noteTab === activeNoteTab;
+    btn.className = `note-tab ${isActive ? 'activeTab' : 'secondary'}`;
+  });
+  $('noteEditorLabel').textContent = `${NOTE_TAB_LABELS[activeNoteTab]} note`;
+  const editor = $('noteEditor');
+  editor.value = noteTemplates[currentTheme]?.[activeNoteTab] ?? '';
+  editor.disabled = activeNoteTab === 'none';
+  editor.placeholder = activeNoteTab === 'none'
+    ? 'None selected — no note will be appended when None is chosen.'
+    : 'Write the note appended to COPY TEXT...';
+}
+
+function setNotesOpen(open) {
+  notesOpen = open;
+  $('notesDrawer').hidden = !open;
+  $('tabNotes').setAttribute('aria-expanded', String(open));
+  $('tabNotes').textContent = open ? 'Hide copy notes' : 'Edit copy notes';
+  if (open) syncNoteTabsUI();
+}
+
+$('tabNotes').onclick = () => setNotesOpen(!notesOpen);
+$('hideNotesDrawer').onclick = () => setNotesOpen(false);
+
+document.querySelectorAll('[data-note-tab]').forEach(btn => {
+  btn.onclick = () => {
+    activeNoteTab = btn.dataset.noteTab;
+    syncNoteTabsUI();
+    $('noteSaveState').textContent = `Editing ${NOTE_TAB_LABELS[activeNoteTab]}`;
+  };
+});
+
+$('noteEditor').addEventListener('input', () => {
+  if (activeNoteTab === 'none') return;
+  if (!noteTemplates[currentTheme]) noteTemplates[currentTheme] = defaultNotesForTheme(currentTheme);
+  noteTemplates[currentTheme][activeNoteTab] = $('noteEditor').value;
+  saveNoteTemplates();
+  $('noteSaveState').textContent = 'Saved per service';
+});
+
+$('resetServiceNotes').onclick = () => {
+  noteTemplates[currentTheme] = defaultNotesForTheme(currentTheme);
+  saveNoteTemplates();
+  syncNoteTabsUI();
+  $('noteSaveState').textContent = 'Reset to defaults';
+};
+
+const DOMAIN_EXP_CACHE_KEY = 'line_checker_domain_exp_v1';
+const DOMAIN_EXP_TTL_MS = 24 * 60 * 60 * 1000;
+const domainExpInflight = new Map();
+
+function registrableDomain(rawHost) {
+  const trimmed = String(rawHost || '').trim();
+  if (!trimmed) return '';
+  try {
+    const h = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`).hostname.toLowerCase();
+    const parts = h.split('.').filter(Boolean);
+    return parts.length >= 2 ? parts.slice(-2).join('.') : h;
+  } catch {
+    return '';
+  }
+}
+
+function readDomainExpCache() {
+  try {
+    return JSON.parse(localStorage.getItem(DOMAIN_EXP_CACHE_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeDomainExpCache(cache) {
+  try {
+    localStorage.setItem(DOMAIN_EXP_CACHE_KEY, JSON.stringify(cache));
+  } catch {}
+}
+
+function syncDomainExpiryUI() {
+  const rawHost = getHostValue();
+  const domain = registrableDomain(rawHost);
+  const link = $('hostWhoisLink');
+  const textEl = $('hostExpText');
+  if (!link || !textEl) return;
+
+  if (!domain) {
+    link.href = 'https://www.whois.com/whois/';
+    textEl.textContent = 'Domain expiry: —';
+    return;
+  }
+
+  link.href = `https://www.whois.com/whois/${encodeURIComponent(domain)}`;
+  const cache = readDomainExpCache();
+  const hit = cache[domain];
+
+  if (hit && Date.now() - hit.checkedAt < DOMAIN_EXP_TTL_MS) {
+    textEl.textContent = hit.expiry
+      ? `Expires On: ${hit.expiry}`
+      : `Expires On: N/A (${domain})`;
+    return;
+  }
+
+  if (domainExpInflight.has(domain)) {
+    textEl.textContent = `Expires On: checking ${domain}...`;
+    return;
+  }
+
+  textEl.textContent = `Expires On: checking ${domain}...`;
+  const promise = (async () => {
+    let expiry = null;
+    try {
+      const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
+        headers: { Accept: 'application/rdap+json, application/json' }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const expEvent = (data.events || []).find(e => e.eventAction === 'expiration');
+        if (expEvent?.eventDate) {
+          expiry = String(expEvent.eventDate).slice(0, 10);
+        }
+      }
+    } catch {
+      expiry = null;
+    }
+
+    const nextCache = readDomainExpCache();
+    nextCache[domain] = { expiry, checkedAt: Date.now() };
+    writeDomainExpCache(nextCache);
+    domainExpInflight.delete(domain);
+
+    populateHostSelect(currentTheme, getHostValue(), hostSelectionSource);
+    syncDomainExpiryUI();
+  })();
+
+  domainExpInflight.set(domain, promise);
+}
+
+function populateHostSelect(themeKey, preferredHost = '', source = 'default') {
+  const palette = THEMES[themeKey];
+  const sel = $('hostSelect');
+  sel.replaceChildren();
+
+  const expCache = readDomainExpCache();
+  palette.hosts.forEach(url => {
+    const opt = document.createElement('option');
+    opt.value = url;
+    const dom = registrableDomain(url);
+    const hit = dom ? expCache[dom] : null;
+    const expTag = hit && (Date.now() - hit.checkedAt < DOMAIN_EXP_TTL_MS) && hit.expiry
+      ? ` — exp ${hit.expiry}`
+      : '';
+    opt.textContent = `${url}${expTag}`;
+    sel.append(opt);
+  });
+
+  const customOpt = document.createElement('option');
+  customOpt.value = CUSTOM_HOST_VALUE;
+  customOpt.textContent = 'Custom URL...';
+  sel.append(customOpt);
+
+  if (preferredHost && palette.hosts.includes(preferredHost)) {
+    sel.value = preferredHost;
+    $('hostCustom').hidden = true;
+    $('hostCustom').value = '';
+    hostSelectionSource = source;
+  } else if (preferredHost) {
+    sel.value = CUSTOM_HOST_VALUE;
+    $('hostCustom').hidden = false;
+    $('hostCustom').value = preferredHost;
+    hostSelectionSource = 'manual';
+  } else {
+    sel.value = palette.hosts[0] || CUSTOM_HOST_VALUE;
+    const isCustom = sel.value === CUSTOM_HOST_VALUE;
+    $('hostCustom').hidden = !isCustom;
+    $('hostCustom').value = '';
+    hostSelectionSource = 'default';
+  }
+}
+
+function getHostValue() {
+  const selVal = $('hostSelect').value;
+  if (selVal === CUSTOM_HOST_VALUE) {
+    return $('hostCustom').value.trim().replace(/\/+$/, '');
+  }
+  return selVal.trim().replace(/\/+$/, '');
+}
+
+function detectThemeFromHost(rawHost) {
+  let hostname = String(rawHost || '').trim().toLowerCase();
+  if (!hostname) return null;
+  try {
+    hostname = new URL(hostname.startsWith('http') ? hostname : `https://${hostname}`).hostname;
+  } catch {
+    hostname = hostname.replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
+  }
+
+  for (const [key, cfg] of Object.entries(THEMES)) {
+    const matchesHost = (cfg.hosts || []).some(u => {
+      try {
+        const h = new URL(u).hostname.toLowerCase();
+        return hostname === h || hostname.endsWith(`.${h}`);
+      } catch {
+        return false;
+      }
+    });
+    if (matchesHost) return key;
+  }
+
+  if (/(^|\.)(otg|offthegrid)/.test(hostname) || hostname.startsWith('bp-v2')) return 'otg';
+  if (/(^|\.)(synergy|aether|havoc-app)/.test(hostname)) return 'synergy';
+  if (/(^|\.)(unicron|silvermist|tvforanyone|zorvia)/.test(hostname)) return 'unicron';
+  if (/(^|\.)(phantom|sancmir|silksurfer|veiltheworld)/.test(hostname)) return 'phantom';
+  return null;
+}
+
+$('hostSelect').onchange = () => {
+  const isCustom = $('hostSelect').value === CUSTOM_HOST_VALUE;
+  $('hostCustom').hidden = !isCustom;
+  hostSelectionSource = 'manual';
+  if (isCustom) {
+    $('hostCustom').focus();
+  } else if (account) {
+    account.host = $('hostSelect').value;
+    syncHostInputUI();
+    drawCard();
+  }
+  syncDomainExpiryUI();
+};
+
+$('hostCustom').addEventListener('input', () => {
+  hostSelectionSource = 'manual';
+  if (account) {
+    account.host = $('hostCustom').value.trim().replace(/\/+$/, '');
+    syncHostInputUI();
+    drawCard();
+  }
+  syncDomainExpiryUI();
+});
+
+function readSavedDefault() {
+  try {
+    const val = localStorage.getItem(DEFAULT_THEME_KEY);
+    return THEMES[val] ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+function syncStarUI() {
+  const palette = THEMES[currentTheme];
+  const isDefault = savedDefaultTheme === currentTheme;
+  $('starDefault').setAttribute('aria-pressed', String(isDefault));
+  $('starIcon').textContent = isDefault ? '★' : '☆';
+  $('starDefault').title = isDefault
+    ? `${palette.emoji} ${palette.label} is starred as default on open (click to reset to OTG)`
+    : `Star ${palette.emoji} ${palette.label} as default on open`;
+}
+
+function syncCardHeaderUI() {
+  const palette = THEMES[currentTheme];
+  if ($('cardHeader')) {
+    $('cardHeader').textContent = `${palette.emoji} ${palette.cardLabel || palette.label}`;
+  }
+}
+
+function applyTheme(name, preferredHost = '', source = 'default') {
+  currentTheme = THEMES[name] ? name : 'otg';
+  document.documentElement.dataset.theme = currentTheme;
+  document.title = '404Found IPTV Line Checker';
+  document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === currentTheme));
+  });
+  populateHostSelect(currentTheme, preferredHost, source);
+  syncStarUI();
+  syncCardHeaderUI();
+  if (notesOpen) syncNoteTabsUI();
+  if (account) {
+    syncHostInputUI();
+    drawCard();
+  }
+}
+
+document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+  btn.onclick = () => applyTheme(btn.dataset.themeChoice, '', 'default');
+});
+
+$('starDefault').onclick = () => {
+  try {
+    if (savedDefaultTheme === currentTheme) {
+      localStorage.removeItem(DEFAULT_THEME_KEY);
+      savedDefaultTheme = null;
+    } else {
+      localStorage.setItem(DEFAULT_THEME_KEY, currentTheme);
+      savedDefaultTheme = currentTheme;
+    }
+  } catch {}
+  syncStarUI();
+};
+
+const rows = [
+  ['host', 'Host'],
+  ['username', 'Username'],
+  ['password', 'Password'],
+  ['connections', 'Connections'],
+  ['status', 'Status'],
+  ['created', 'Created'],
+  ['expiry', 'Expiry']
+];
+
+const canvasLabels = {
+  username: 'User',
+  password: 'Pass',
+  connections: 'Conns'
+};
+
+function setMode(next) {
+  mode = next;
+  $('m3uMode').hidden = next !== 'm3u';
+  $('fieldsMode').hidden = next !== 'fields';
+  $('tabM3u').className = next === 'm3u' ? 'activeTab' : 'secondary';
+  $('tabFields').className = next === 'fields' ? 'activeTab' : 'secondary';
+}
+
+$('tabM3u').onclick = () => setMode('m3u');
+$('tabFields').onclick = () => setMode('fields');
+$('clearHost').onclick = () => {
+  $('hostSelect').value = CUSTOM_HOST_VALUE;
+  $('hostCustom').hidden = false;
+  $('hostCustom').value = '';
+  hostSelectionSource = 'manual';
+  $('hostCustom').focus();
+};
+
+function formatConnections(acc) {
+  const active = String(acc?.active_connections ?? '').trim();
+  const max = String(acc?.max_connections ?? '').trim();
+  if (!active && !max) return '';
+  return `${active || '—'} / ${max || '—'}`;
+}
+
+function masked(v) { return v ? '••••••••' : '—'; }
+function display(k) {
+  if (k === 'connections') return formatConnections(account) || '—';
+  return obscuredFields[k] ? masked(account[k]) : (account[k] || '—');
+}
+
+function formatDisplayHost(rawHost) {
+  const trimmed = String(rawHost || '').trim();
+  if (!trimmed || trimmed === '—' || /^•+$/.test(trimmed)) return trimmed || '—';
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const u = new URL(withScheme);
+    u.protocol = 'https:';
+    u.port = '';
+    const pathname = u.pathname.replace(/\/+$/, '');
+    return `${u.origin}${pathname}`;
+  } catch {
+    return trimmed
+      .replace(/^http:\/\//i, 'https://')
+      .replace(/^(https:\/\/[^/?#:]+):\d+/i, '$1')
+      .replace(/\/+$/, '');
+  }
+}
+
+function isOtgTrial() {
+  return currentTheme === 'otg' && String(account?.status || '').trim().toUpperCase() === 'TRIAL';
+}
+
+function resolveOutputHostRaw() {
+  const paletteHosts = THEMES[currentTheme]?.hosts || [];
+  const defaultHost = isOtgTrial() ? 'https://otg-trial.xyz' : (paletteHosts[0] || '');
+  const selectedHost = getHostValue();
+  const isSelectedManual =
+    hostSelectionSource === 'manual' ||
+    (selectedHost && !paletteHosts.includes(selectedHost));
+
+  if (isSelectedManual && selectedHost) return selectedHost;
+  if (account?.host && account.host !== defaultHost && !paletteHosts.includes(account.host)) {
+    return account.host;
+  }
+  return defaultHost || account?.host || selectedHost || '';
+}
+
+function outputHostValue() {
+  const raw = resolveOutputHostRaw();
+  if (obscuredFields.host) return masked(raw);
+  return raw ? formatDisplayHost(raw) : '—';
+}
+
+function syncHostInputUI() {
+  const hostInput = document.querySelector('.row-input[data-field="host"]');
+  if (!hostInput || !account) return;
+  if (document.activeElement === hostInput) return;
+  const raw = resolveOutputHostRaw();
+  hostInput.value = obscuredFields.host ? masked(raw) : (raw ? formatDisplayHost(raw) : '');
+}
+
+function statusTone(val) {
+  const s = String(val || '').toLowerCase();
+  if (s === 'active') return 'ok';
+  if (s === 'trial' || s.startsWith('expiring')) return 'trial';
+  if (s === 'expired') return 'danger';
+  return '';
+}
+
+function formatDateShort(sec) {
+  const n = Number(sec);
+  if (!Number.isFinite(n) || n <= 0) return '—';
+  const { y, m, d } = tzDateParts(n);
+  return `${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}/${y}`;
+}
+
+function computeStatusFromInfo(info, resolvedExpSec) {
+  const rawStatus = String(info?.status || '').trim();
+  const isTrial = String(info?.is_trial) === '1' || info?.is_trial === true;
+  const expSec = Number(resolvedExpSec ?? info?.exp_date);
+
+  if (rawStatus.toLowerCase() === 'expired') return 'EXPIRED';
+  if (isTrial) return 'TRIAL';
+
+  const daysLeft = daysUntilExp(expSec);
+  if (daysLeft !== null) {
+    if (daysLeft < 0) return 'EXPIRED';
+    if (daysLeft <= 7) {
+      if (daysLeft === 0) return 'EXPIRING TODAY';
+      return `EXPIRING in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`;
+    }
+  }
+
+  return rawStatus ? rawStatus.toUpperCase() : '—';
+}
+
+function normalizeHost(rawHost) {
+  const cleaned = String(rawHost || '').trim().replace(/\/+$/, '');
+  if (!cleaned) return '';
+  try {
+    const u = new URL(/^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return u.origin;
+  } catch {
+    return '';
+  }
+}
+
+function parseExpiryLine(raw) {
+  const m = raw.match(/(?:^|[\r\n])\s*(?:\*\*)?(?:expiry|exp(?:ires?(?:\s+on)?)?)(?:\*\*)?\s*[:=]\s*(?:\*\*)?([^\r\n*]+)(?:\*\*)?/i);
+  if (!m) return null;
+  const val = m[1].trim();
+  const parsedMs = Date.parse(/(?:UTC|PST|PDT|EST|EDT|Z)/i.test(val) ? val : `${val} UTC`);
+  if (!Number.isFinite(parsedMs) || parsedMs <= 0) return null;
+  return Math.floor(parsedMs / 1000);
+}
+
+function parseM3u(raw) {
+  const text = raw.trim();
+  const fallbackExpSec = parseExpiryLine(text);
+
+  const urlMatch = text.match(/https?:\/\/[^\s<>"']+/i);
+  if (urlMatch) {
+    try {
+      const u = new URL(urlMatch[0]);
+      if (u.searchParams.has('username') || u.searchParams.has('password')) {
+        return {
+          host: u.origin,
+          username: u.searchParams.get('username') || '',
+          password: u.searchParams.get('password') || '',
+          fallbackExpSec
+        };
+      }
+    } catch {}
+  }
+
+  const pick = (keys) => {
+    const m = text.match(
+      new RegExp(`(?:^|[\\r\\n])\\s*(?:\\*\\*)?(?:${keys.join('|')})(?:\\*\\*)?\\s*[:=]\\s*(?:\\*\\*)?([^\\r\\n*]+)(?:\\*\\*)?`, 'i')
+    );
+    return m ? m[1].trim() : '';
+  };
+
+  const labeledHost = pick(['url', 'host', 'server', 'dns', 'portal']);
+  const labeledUser = pick(['username', 'user', 'login']);
+  const labeledPass = pick(['password', 'pass', 'pwd']);
+
+  if (labeledHost || labeledUser || labeledPass) {
+    return {
+      host: normalizeHost(labeledHost),
+      username: labeledUser,
+      password: labeledPass,
+      fallbackExpSec
+    };
+  }
+
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length >= 3 && normalizeHost(lines[0])) {
+    return {
+      host: normalizeHost(lines[0]),
+      username: lines[1],
+      password: lines[2],
+      fallbackExpSec
+    };
+  }
+
+  throw new Error('Paste a valid M3U URL, a labeled URL/Username/Password block, or 3 lines (host, username, password).');
+}
+
+function tryParseM3u(raw) {
+  try {
+    return parseM3u(raw);
+  } catch {
+    return null;
+  }
+}
+
+function syncFromPastedBlock() {
+  const parsed = tryParseM3u($('m3u').value);
+  if (!parsed || !parsed.host) return;
+  const detected = detectThemeFromHost(parsed.host);
+  if (detected && detected !== currentTheme) {
+    applyTheme(detected, parsed.host, 'default');
+  }
+}
+
+$('m3u').addEventListener('input', syncFromPastedBlock);
+$('m3u').addEventListener('paste', () => setTimeout(syncFromPastedBlock, 0));
+
+function applyStatusInputClass(input, val) {
+  input.classList.remove('status-ok', 'status-trial', 'status-danger');
+  const tone = statusTone(val);
+  if (tone) input.classList.add(`status-${tone}`);
+}
+
+function render() {
+  if (!account) return;
+  syncCardHeaderUI();
+  $('resultRows').replaceChildren();
+
+  rows.forEach(([k, label]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    const lbl = document.createElement('div');
+    lbl.className = 'row-label';
+    lbl.textContent = label;
+
+    const right = document.createElement('div');
+    right.className = 'row-right';
+
+    const inp = document.createElement('input');
+    inp.className = 'row-input';
+    inp.dataset.field = k;
+    inp.setAttribute('aria-label', label);
+
+    if (k === 'connections') {
+      inp.value = formatConnections(account);
+    } else {
+      const rawVal = k === 'host' ? resolveOutputHostRaw() : (account[k] ?? '');
+      const initialVal = k === 'host' ? (rawVal ? formatDisplayHost(rawVal) : '') : rawVal;
+      inp.value = obscuredFields[k] ? masked(initialVal) : initialVal;
+    }
+    inp.placeholder = '—';
+
+    if (k === 'status') {
+      applyStatusInputClass(inp, account[k]);
+    }
+
+    inp.onfocus = () => {
+      if (obscuredFields[k]) {
+        obscuredFields[k] = false;
+        const freshRaw = k === 'host' ? resolveOutputHostRaw() : (account[k] ?? '');
+        inp.value = k === 'host' ? (freshRaw ? formatDisplayHost(freshRaw) : '') : freshRaw;
+        const toggle = right.querySelector('.mask-toggle');
+        if (toggle) {
+          toggle.textContent = '✱';
+          toggle.title = 'Mask ' + label;
+          toggle.setAttribute('aria-pressed', 'false');
+        }
+      }
+    };
+
+    inp.oninput = () => {
+      if (k === 'connections') {
+        const [active = '', max = ''] = inp.value.split('/').map(s => s.trim());
+        account.active_connections = active;
+        account.max_connections = max;
+      } else {
+        account[k] = inp.value;
+      }
+      if (k === 'host') hostSelectionSource = 'manual';
+      if (k === 'status') {
+        applyStatusInputClass(inp, account[k]);
+        syncHostInputUI();
+      }
+      drawCard();
+    };
+
+    right.append(inp);
+
+    if (k === 'expiry' && account.expSec) {
+      const days = daysUntilExp(account.expSec);
+      const pill = document.createElement('span');
+      pill.className = 'countdown-pill';
+      pill.textContent = countdownLabel(account.expSec);
+      if (days < 0) pill.classList.add('status-danger');
+      else if (days <= 7) pill.classList.add('status-trial');
+      else pill.classList.add('status-ok');
+      right.append(pill);
+    }
+
+    if (['host', 'username', 'password'].includes(k)) {
+      const toggle = document.createElement('button');
+      toggle.className = 'mask-toggle';
+      toggle.type = 'button';
+      toggle.textContent = obscuredFields[k] ? '●' : '✱';
+      toggle.title = (obscuredFields[k] ? 'Reveal ' : 'Mask ') + label;
+      toggle.setAttribute('aria-pressed', String(obscuredFields[k]));
+      toggle.onclick = () => {
+        obscuredFields[k] = !obscuredFields[k];
+        const currentRaw = k === 'host' ? resolveOutputHostRaw() : (account[k] ?? '');
+        const currentVal = k === 'host' ? (currentRaw ? formatDisplayHost(currentRaw) : '') : currentRaw;
+        inp.value = obscuredFields[k] ? masked(currentVal) : currentVal;
+        toggle.textContent = obscuredFields[k] ? '●' : '✱';
+        toggle.title = (obscuredFields[k] ? 'Reveal ' : 'Mask ') + label;
+        toggle.setAttribute('aria-pressed', String(obscuredFields[k]));
+        drawCard();
+      };
+      right.append(toggle);
+    }
+
+    row.append(lbl, right);
+    $('resultRows').append(row);
+  });
+
+  $('addCalBtn').hidden = !account.expSec;
+  $('result').hidden = false;
+  drawCard();
+}
+
+function drawCard() {
+  if (!account) return;
+  const palette = THEMES[currentTheme];
+  const c = $('card');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+
+  const fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
+
+  ctx.fillStyle = palette.bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const pad = 16;
+  const headerH = 168;
+  const gap = 16;
+
+  ctx.fillStyle = palette.bg;
+  ctx.strokeStyle = palette.line;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(pad, pad, w - pad * 2, headerH, 28);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  let headerSize = 118;
+  const maxHeaderW = w - pad * 2 - 48;
+  const emoji = palette.emoji || '';
+  const brandName = palette.cardLabel || palette.label;
+  const iconGap = 14;
+
+  const measureHeader = (size) => {
+    ctx.font = `900 ${size}px ${fontFamily}`;
+    if (!emoji) return { totalW: ctx.measureText(brandName).width, iconW: 0 };
+    const iconW = ctx.measureText(emoji).width;
+    const nameW = ctx.measureText(brandName).width;
+    return { totalW: iconW + iconGap + nameW, iconW };
+  };
+
+  let headerMetrics = measureHeader(headerSize);
+  while (headerSize > 64 && headerMetrics.totalW > maxHeaderW) {
+    headerSize -= 4;
+    headerMetrics = measureHeader(headerSize);
+  }
+
+  ctx.fillStyle = palette.accent;
+  const headerY = pad + headerH / 2 + 3;
+  if (emoji) {
+    const startX = (w - headerMetrics.totalW) / 2;
+    ctx.textAlign = 'left';
+    ctx.fillText(emoji, startX, headerY);
+    ctx.fillText(brandName, startX + headerMetrics.iconW + iconGap, headerY);
+  } else {
+    ctx.textAlign = 'center';
+    ctx.fillText(brandName, w / 2, headerY);
+  }
+  ctx.restore();
+
+  const bodyTop = pad + headerH + gap;
+  const bodyH = h - bodyTop - pad;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(pad, bodyTop, w - pad * 2, bodyH, 28);
+  ctx.clip();
+
+  const baseSize = 94;
+  const fontSpec = `900 ${baseSize}px ${fontFamily}`;
+  ctx.font = fontSpec;
+
+  const sidePad = 18;
+  const colGap = 18;
+  const labelX = pad + sidePad;
+  const drawRows = rows.map(([k, label]) => [k, canvasLabels[k] || label]);
+  const maxLabelW = Math.max(...drawRows.map(([, label]) => ctx.measureText(label).width));
+  const defaultValueX = Math.ceil(labelX + maxLabelW + colGap);
+  const rightEdge = w - pad - sidePad;
+  const maxDefaultValueW = rightEdge - defaultValueX;
+
+  const rowH = bodyH / drawRows.length;
+
+  drawRows.forEach(([k, label], i) => {
+    const y = bodyTop + i * rowH;
+    let val = String(k === 'host' ? outputHostValue() : display(k));
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    ctx.font = fontSpec;
+    const labelW = ctx.measureText(label).width;
+    const labelEndX = labelX + labelW + colGap;
+
+    const tone = k === 'status' ? statusTone(val) : '';
+
+    let valueX = defaultValueX;
+    let maxValueW = maxDefaultValueW;
+
+    if (k === 'host') {
+      ctx.font = fontSpec;
+      const fullW = ctx.measureText(val).width;
+      if (fullW > maxDefaultValueW) {
+        const minGap = 14;
+        const extendedX = Math.max(labelX, Math.min(defaultValueX, rightEdge - fullW));
+        valueX = extendedX;
+        maxValueW = rightEdge - valueX;
+
+        if (valueX < labelEndX - minGap) {
+          ctx.fillStyle = palette.bg;
+          ctx.fillRect(pad + 2, y + 2, w - pad * 2 - 4, rowH - 4);
+          valueX = labelEndX;
+          maxValueW = rightEdge - valueX;
+        }
+      }
+    }
+
+    ctx.font = fontSpec;
+    ctx.fillStyle = palette.accent;
+    ctx.fillText(label, labelX, y + rowH / 2);
+
+    ctx.fillStyle = tone === 'ok'
+      ? palette.ok
+      : tone === 'trial'
+        ? palette.trial
+        : tone === 'danger'
+          ? palette.danger
+          : '#ffffff';
+
+    let valueSize = baseSize;
+    ctx.font = `900 ${valueSize}px ${fontFamily}`;
+    while (valueSize > 56 && ctx.measureText(val).width > maxValueW) {
+      valueSize -= 2;
+      ctx.font = `900 ${valueSize}px ${fontFamily}`;
+    }
+
+    if (ctx.measureText(val).width > maxValueW) {
+      while (val.length > 1 && ctx.measureText(val + '…').width > maxValueW) {
+        val = val.slice(0, -1);
+      }
+      val += '…';
+    }
+
+    ctx.fillText(val, valueX, y + rowH / 2);
+
+    if (i < drawRows.length - 1) {
+      ctx.fillStyle = palette.line;
+      ctx.fillRect(pad, y + rowH - 3, w - pad * 2, 3);
+    }
+  });
+
+  ctx.strokeStyle = palette.line;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(pad, bodyTop, w - pad * 2, bodyH, 28);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = palette.accent;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.roundRect(3, 3, w - 6, h - 6, 32);
+  ctx.stroke();
+}
+
+function sanitizeFilePart(str, fallback = 'line') {
+  const cleaned = String(str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32);
+  return cleaned || fallback;
+}
+
+function getCardFilename() {
+  if (!account) return 'line-status.png';
+  const palette = THEMES[currentTheme];
+  const brand = sanitizeFilePart(palette?.copyLabel || palette?.label || currentTheme, 'line');
+  const user = obscuredFields.username ? 'masked' : sanitizeFilePart(account.username, 'user');
+  return `${brand}-${user}-status.png`;
+}
+
+function downloadCardPng() {
+  if (!account) return;
+  drawCard();
+  const filename = getCardFilename();
+  const a = document.createElement('a');
+  a.href = $('card').toDataURL('image/png');
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  $('copyStatus').textContent = `Downloaded ${filename}.`;
+}
+
+async function fetchWithTimeout(url, timeoutMs = REQUEST_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+$('manualCard').onclick = () => {
+  $('error').textContent = '';
+  $('copyStatus').textContent = '';
+  $('calMenu').hidden = true;
+  $('addCalBtn').setAttribute('aria-expanded', 'false');
+  lastRawInfo = null;
+  account = {
+    host: getHostValue() || '',
+    username: $('username').value.trim() || '',
+    password: $('password').value.trim() || '',
+    max_connections: '',
+    active_connections: '',
+    status: 'ACTIVE',
+    created: '',
+    expiry: '',
+    expSec: null
+  };
+  render();
+};
+
+$('check').onclick = async () => {
+  if ($('check').disabled) return;
+  $('error').textContent = '';
+  $('copyStatus').textContent = '';
+  $('calMenu').hidden = true;
+  $('addCalBtn').setAttribute('aria-expanded', 'false');
+  account = null;
+  lastRawInfo = null;
+  $('result').hidden = true;
+
+  let host = '';
+  let username = '', password = '';
+  let fallbackExpSec = null;
+  const selectedHost = normalizeHost(getHostValue());
+  const wasManualSelection = hostSelectionSource === 'manual';
+
+  try {
+    if (mode === 'm3u') {
+      const m3uVal = $('m3u').value.trim();
+      if (!m3uVal) throw new Error('Please paste an M3U URL or XC info block.');
+      const parsed = parseM3u(m3uVal);
+      const useManualCustomHost =
+        $('hostSelect').value === CUSTOM_HOST_VALUE &&
+        wasManualSelection &&
+        Boolean(selectedHost);
+
+      host = useManualCustomHost ? selectedHost : (parsed.host || selectedHost);
+      username = parsed.username;
+      password = parsed.password;
+      fallbackExpSec = parsed.fallbackExpSec;
+    } else {
+      host = selectedHost;
+      username = $('username').value.trim();
+      password = $('password').value.trim();
+    }
+
+    if (!host || !username || !password) {
+      throw new Error('Host, username, and password are required.');
+    }
+  } catch (err) {
+    $('error').textContent = err.message;
+    return;
+  }
+
+  const detected = detectThemeFromHost(host);
+  const sourceToKeep = wasManualSelection && mode !== 'm3u' ? 'manual' : 'default';
+  if (detected && detected !== currentTheme) {
+    applyTheme(detected, host, sourceToKeep);
+  } else {
+    populateHostSelect(currentTheme, host, sourceToKeep);
+    syncCardHeaderUI();
+  }
+
+  const origCheckText = $('check').textContent;
+  $('check').disabled = true;
+  $('check').textContent = 'CHECKING...';
+  $('busy').textContent = 'Checking account...';
+
+  try {
+    const buildCandidates = (baseHost) => {
+      const candidates = [];
+      const add = (u) => { if (u && !candidates.includes(u)) candidates.push(u); };
+      const cleaned = normalizeHost(baseHost);
+
+      try {
+        const u = new URL(cleaned.startsWith('http') ? cleaned : `https://${cleaned}`);
+        const portSuffix = u.port && u.port !== '80' && u.port !== '443' ? `:${u.port}` : '';
+        const httpsOrigin = `https://${u.hostname}${portSuffix}`;
+        const httpOrigin = `http://${u.hostname}${portSuffix}`;
+
+        if (window.location.protocol === 'https:' && u.protocol === 'http:') {
+          add(httpsOrigin);
+          add(httpOrigin);
+        } else {
+          add(cleaned);
+          if (u.protocol === 'http:') add(httpsOrigin);
+        }
+      } catch {
+        add(cleaned);
+      }
+      return candidates;
+    };
+
+    const candidates = buildCandidates(host);
+    let data = null;
+    let resolvedHost = host;
+    let lastError = null;
+
+    for (const candidateHost of candidates) {
+      const apiUrl = `${candidateHost}/player_api.php?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+      try {
+        const res = await fetchWithTimeout(apiUrl);
+        if (res.status === 401 || res.status === 403) throw new Error(`auth:${res.status}`);
+        if (!res.ok) throw new Error(`Provider returned HTTP ${res.status}`);
+        data = await res.json();
+        resolvedHost = candidateHost;
+        lastError = null;
+        break;
+      } catch (err) {
+        lastError = err;
+        if (String(err?.message).startsWith('auth:')) break;
+      }
+    }
+
+    if (!data) throw lastError || new Error('Empty response from provider.');
+    const info = data.user_info;
+    if (!info) throw new Error('Provider returned an empty user_info payload.');
+    lastRawInfo = info;
+
+    populateHostSelect(currentTheme, resolvedHost, sourceToKeep);
+    syncCardHeaderUI();
+
+    const apiExp = Number(info.exp_date);
+    const expSec = (Number.isFinite(apiExp) && apiExp > 0) ? apiExp : fallbackExpSec;
+    const status = computeStatusFromInfo(info, expSec);
+
+    account = {
+      host: resolvedHost,
+      username,
+      password,
+      max_connections: info.max_connections ?? '—',
+      active_connections: info.active_cons ?? '—',
+      status,
+      created: formatDateShort(info.created_at),
+      expiry: formatDateShort(expSec),
+      expSec: Number.isFinite(expSec) && expSec > 0 ? expSec : null
+    };
+
+    saveRecent({ host: resolvedHost, username, password });
+    render();
+    $('busy').textContent = resolvedHost !== host
+      ? `Live check passed on ${resolvedHost} (upgraded from ${host})`
+      : `Live check passed on ${resolvedHost}`;
+  } catch (err) {
+    $('busy').textContent = '';
+    const isMixedContent =
+      window.location.protocol === 'https:' &&
+      (/^http:\/\//i.test(host) || $('m3u').value.toLowerCase().includes('http://'));
+
+    if (err?.name === 'AbortError') {
+      $('error').textContent = `Request timed out after ${REQUEST_TIMEOUT_MS / 1000}s. The server may be slow or unreachable.`;
+    } else if (String(err?.message).startsWith('auth:')) {
+      $('error').textContent = `Authentication rejected (${err.message.replace('auth:', 'HTTP ')}). Double-check the username and password.`;
+    } else if (err instanceof TypeError) {
+      $('error').textContent = isMixedContent
+        ? 'Blocked by browser mixed-content policy (HTTPS page calling an HTTP host) or CORS. Try an HTTPS host or open this page over HTTP.'
+        : 'Blocked by browser security (CORS) or network error. Some IPTV providers block direct browser requests.';
+    } else {
+      $('error').textContent = `Lookup failed: ${err?.message || 'unknown error'}`;
+    }
+  } finally {
+    $('check').disabled = false;
+    $('check').textContent = origCheckText;
+  }
+};
+
+$('clear').onclick = () => {
+  populateHostSelect(currentTheme, '', 'default');
+  $('hostCustom').value = '';
+  $('m3u').value = '';
+  $('username').value = '';
+  $('password').value = '';
+  $('error').textContent = '';
+  $('busy').textContent = '';
+  $('copyStatus').textContent = '';
+  $('calMenu').hidden = true;
+  $('addCalBtn').setAttribute('aria-expanded', 'false');
+  $('result').hidden = true;
+  obscuredFields.host = false;
+  obscuredFields.username = false;
+  obscuredFields.password = false;
+  account = null;
+  lastRawInfo = null;
+};
+
+$('addCalBtn').onclick = () => {
+  const nextHidden = !$('calMenu').hidden;
+  $('calMenu').hidden = nextHidden;
+  $('addCalBtn').setAttribute('aria-expanded', String(!nextHidden));
+};
+
+$('calReminderPreset').onchange = () => {
+  $('calCustomDays').hidden = $('calReminderPreset').value !== 'custom';
+  if (!$('calCustomDays').hidden) $('calCustomDays').focus();
+};
+
+function getReminderDays() {
+  const preset = $('calReminderPreset').value;
+  if (preset === 'none') return [];
+  const rawList = preset === 'custom'
+    ? $('calCustomDays').value.split(',')
+    : preset.split(',');
+  return [...new Set(
+    rawList
+      .map(s => Math.round(Number(s.trim())))
+      .filter(n => Number.isFinite(n) && n >= 0 && n <= 365)
+  )].sort((a, b) => b - a);
+}
+
+function calDates(expSec) {
+  const { y, m, d } = tzDateParts(expSec);
+  const s = `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
+  const n = new Date(Date.UTC(y, m - 1, d + 1));
+  const e = `${n.getUTCFullYear()}${String(n.getUTCMonth() + 1).padStart(2, '0')}${String(n.getUTCDate()).padStart(2, '0')}`;
+  return { s, e };
+}
+
+function calDetails() {
+  const hostOut = obscuredFields.host ? '••••••••' : outputHostValue();
+  const userOut = obscuredFields.username ? '••••••••' : (account.username || '—');
+  return `Host: ${hostOut}\nUsername: ${userOut}\nStatus: ${account.status}\nTimezone: ${activeTz}`;
+}
+
+$('calGoogle').onclick = () => {
+  if (!account?.expSec) return;
+  const palette = THEMES[currentTheme];
+  const { s, e } = calDates(account.expSec);
+  const title = `${palette.emoji} ${palette.copyLabel || palette.label} Expires`;
+  window.open(
+    `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${s}/${e}&details=${encodeURIComponent(calDetails())}`,
+    '_blank',
+    'noopener,noreferrer'
+  );
+};
+
+$('calIcs').onclick = () => {
+  if (!account?.expSec) return;
+  const palette = THEMES[currentTheme];
+  const { s, e } = calDates(account.expSec);
+  const brand = `${palette.emoji} ${palette.copyLabel || palette.label}`;
+  const desc = calDetails().replace(/\n/g, '\\n');
+  const days = getReminderDays();
+  const alarms = days.flatMap(d => [
+    'BEGIN:VALARM',
+    `TRIGGER:-P${d}D`,
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${brand} expires in ${d} ${d === 1 ? 'day' : 'days'}`,
+    'END:VALARM'
+  ]);
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//404FOUND//Line Check//EN',
+    'BEGIN:VEVENT',
+    `UID:${Date.now()}@404found-status`,
+    `DTSTART;VALUE=DATE:${s}`,
+    `DTEND;VALUE=DATE:${e}`,
+    `SUMMARY:${brand} Expires`,
+    `DESCRIPTION:${desc}`,
+    ...alarms,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${sanitizeFilePart(account.username || 'subscription')}-expiry.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+function resolveNoteKeyForAccount() {
+  const override = $('noteModeSelect')?.value || 'auto';
+  if (override !== 'auto') return override;
+
+  const statusUpper = String(account?.status || '').trim().toUpperCase();
+  if (statusUpper === 'TRIAL') return 'trial';
+  if (statusUpper === 'EXPIRED') return 'expired';
+  if (statusUpper.startsWith('EXPIRING')) return 'expiring';
+  return 'active';
+}
+
+function renderNoteTemplate(template, palette) {
+  const ticketUrl = palette.ticketUrl || '';
+  const ticketLink = ticketUrl ? `[**"Ticket"**](${ticketUrl})` : '**"Ticket"**';
+  const buyLink = ticketUrl ? `[**"Buy Subscription"**](${ticketUrl})` : '**"Buy Subscription"**';
+  const renewLink = ticketUrl ? `[**"Renew Subscription"**](${ticketUrl})` : '**"Renew Subscription"**';
+
+  return String(template || '')
+    .replaceAll('{ticket_link}', ticketLink)
+    .replaceAll('{buy_link}', buyLink)
+    .replaceAll('{renew_link}', renewLink)
+    .replaceAll('{status}', account?.status || '—')
+    .replaceAll('{expiry}', account?.expiry || '—')
+    .replaceAll('{host}', outputHostValue());
+}
+
+$('copyTxt').onclick = async () => {
+  if (!account || $('copyTxt').disabled) return;
+  $('copyTxt').disabled = true;
+  try {
+    const palette = THEMES[currentTheme];
+    const header = `**${palette.emoji} ${palette.copyLabel || palette.label}**`;
+
+    const noteKey = resolveNoteKeyForAccount();
+    const templates = noteTemplates[currentTheme] || defaultNotesForTheme(currentTheme);
+    const rawNote = noteKey === 'none' ? '' : (templates[noteKey] ?? templates.active ?? '');
+    const note = renderNoteTemplate(rawNote, palette);
+
+    const boldFields = new Set(['status', 'expiry']);
+
+    const body = rows.map(([k, label]) => {
+      const val = k === 'host' ? outputHostValue() : display(k);
+      const extra = (k === 'expiry' && account.expSec) ? ` (${countdownLabel(account.expSec)})` : '';
+      return `${label}: ${boldFields.has(k) ? `**${val}**` : val}${extra}`;
+    }).join('\n');
+
+    const txt = note ? `${header}\n${body}\n\n${note}` : `${header}\n${body}`;
+
+    await navigator.clipboard.writeText(txt);
+    $('copyStatus').textContent = noteKey === 'none'
+      ? 'Text copied (no note).'
+      : `Text copied (${NOTE_TAB_LABELS[noteKey]} note).`;
+  } catch {
+    $('copyStatus').textContent = 'Clipboard permission denied.';
+  } finally {
+    $('copyTxt').disabled = false;
+  }
+};
+
+$('copyPng').onclick = async () => {
+  if (!account || $('copyPng').disabled) return;
+  $('copyPng').disabled = true;
+  try {
+    drawCard();
+    if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+      throw new Error('ClipboardItem unsupported');
+    }
+    const blobPromise = new Promise((resolve, reject) => {
+      $('card').toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/png');
+    });
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+    $('copyStatus').textContent = 'Image copied to clipboard.';
+  } catch {
+    downloadCardPng();
+    $('copyStatus').textContent = `Clipboard image blocked on this browser—downloaded ${getCardFilename()} instead.`;
+  } finally {
+    $('copyPng').disabled = false;
+  }
+};
+
+$('downloadPng').onclick = downloadCardPng;
+
+savedDefaultTheme = readSavedDefault();
+applyTheme(savedDefaultTheme || 'otg');
+initTimezoneSelect();
+syncDomainExpiryUI();
+renderRecent();
+</script>
+</body>
+</html>
