@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
   :root, [data-theme="otg"] {
     --accent: #ffd43b;
@@ -768,12 +769,19 @@
     <div id="busy"></div>
     <div id="error"></div>
 
+    <div id="recentBar" class="recent-bar" hidden>
+      <span class="recent-label">Recent (this tab):</span>
+      <div id="recentList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <button id="wipeRecent" class="wipe-btn" type="button">Wipe</button>
+    </div>
+
   </section>
 
   <section class="panel" id="result" hidden>
     <div class="actions result-top">
       <button class="action-btn" id="copyTxt" type="button">COPY TEXT</button>
       <button class="action-btn" id="copyPng" type="button">COPY IMAGE</button>
+      <button class="secondary" id="maskAllBtn" type="button">MASK ALL</button>
     </div>
 
     <div id="copyStatus" class="hint" aria-live="polite"></div>
@@ -855,7 +863,7 @@
       </div>
     </div>
 
-    <canvas id="card" width="1280" height="1120" hidden></canvas>
+    <canvas id="card" width="1280" height="1404" hidden></canvas>
   </section>
 </main>
 
@@ -863,6 +871,8 @@
 const DEFAULT_THEME_KEY = 'line_checker_default_theme';
 const NOTE_TEMPLATES_KEY = 'line_checker_note_templates_v1';
 const TZ_STORAGE_KEY = 'f404_user_tz_v1';
+const SESSION_KEY = 'f404_recent_checks_v1';
+const DISCORD_INVITE_URL = 'https://discord.gg/Hgect9NTZ2';
 const DEFAULT_TZ = 'America/Los_Angeles';
 const REQUEST_TIMEOUT_MS = 12000;
 
@@ -1044,10 +1054,95 @@ let noteTemplates = loadNoteTemplates();
 let activeNoteTab = 'trial';
 let notesOpen = false;
 let account = null, lastRawInfo = null, mode = 'm3u';
+
+function makeQrMatrix(text) {
+  if (typeof qrcode !== 'function') return null;
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const count = qr.getModuleCount();
+  const matrix = [];
+  for (let r = 0; r < count; r++) {
+    const row = [];
+    for (let c = 0; c < count; c++) row.push(qr.isDark(r, c));
+    matrix.push(row);
+  }
+  return matrix;
+}
+
+function drawQrOnCanvas(ctx, qrMatrix, x, y, size, quietModules = 2) {
+  if (!qrMatrix) return;
+  const count = qrMatrix.length;
+  const total = count + quietModules * 2;
+  const cell = size / total;
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = '#060502';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qrMatrix[r][c]) {
+        ctx.fillRect(
+          x + (c + quietModules) * cell,
+          y + (r + quietModules) * cell,
+          Math.ceil(cell),
+          Math.ceil(cell)
+        );
+      }
+    }
+  }
+  ctx.restore();
+}
+
+const $ = id => document.getElementById(id);
+
+function loadRecent() {
+  try {
+    const arr = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+
+function saveRecent(entry) {
+  const list = loadRecent().filter(x => !(x.host === entry.host && x.username === entry.username));
+  list.unshift(entry);
+  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(list.slice(0, 5))); } catch {}
+  renderRecent();
+}
+
+function renderRecent() {
+  const list = loadRecent();
+  const wrap = $('recentList');
+  const bar = $('recentBar');
+  if (!wrap || !bar) return;
+  wrap.replaceChildren();
+  bar.hidden = list.length === 0;
+  list.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'recent-pill';
+    const themeKey = THEMES[item.theme] ? item.theme : (detectThemeFromHost(item.host) || 'otg');
+    const b = `${THEMES[themeKey].emoji} ${THEMES[themeKey].label}`;
+    btn.textContent = `${b} · ${item.username}`;
+    btn.onclick = () => {
+      setMode('fields');
+      applyTheme(themeKey, item.host, 'manual');
+      $('username').value = item.username;
+      $('password').value = item.password;
+      $('check').click();
+    };
+    wrap.append(btn);
+  });
+}
+
+$('wipeRecent').onclick = () => {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+  renderRecent();
+};
+
 let activeTz = DEFAULT_TZ;
 let hostSelectionSource = 'default';
 const obscuredFields = { host: false, username: false, password: false };
-const $ = id => document.getElementById(id);
 let toastTimer = null;
 function showToast(msg, durationMs = 2400, tone = '') {
   const el = $('copyStatus');
@@ -1820,6 +1915,8 @@ function render() {
     $('resultRows').append(row);
   });
 
+  const allMasked = obscuredFields.host && obscuredFields.username && obscuredFields.password;
+  if ($('maskAllBtn')) $('maskAllBtn').textContent = allMasked ? 'UNMASK ALL' : 'MASK ALL';
   $('addCalBtn').hidden = !account.expSec;
   $('result').hidden = false;
   drawCard();
@@ -1884,27 +1981,26 @@ function drawCard() {
   }
   ctx.restore();
 
+  const footerH = 268;
   const bodyTop = pad + headerH + gap;
-  const bodyH = h - bodyTop - pad;
+  const bodyH = h - bodyTop - gap - footerH - pad;
 
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(pad, bodyTop, w - pad * 2, bodyH, 28);
   ctx.clip();
 
-  const baseSize = 94;
+  const baseSize = 86;
   const fontSpec = `800 ${baseSize}px ${fontFamily}`;
   ctx.font = fontSpec;
 
-  const sidePad = 18;
-  const colGap = 18;
+  const sidePad = 24, colGap = 24, minGap = 20;
   const labelX = pad + sidePad;
   const drawRows = rows.map(([k, label]) => [k, canvasLabels[k] || label]);
-  const maxLabelW = Math.max(...drawRows.map(([, label]) => ctx.measureText(label).width));
+  const labelWidths = new Map(drawRows.map(([k, label]) => [k, ctx.measureText(label).width]));
+  const maxLabelW = Math.max(...labelWidths.values());
   const defaultValueX = Math.ceil(labelX + maxLabelW + colGap);
   const rightEdge = w - pad - sidePad;
-  const maxDefaultValueW = rightEdge - defaultValueX;
-
   const rowH = bodyH / drawRows.length;
 
   drawRows.forEach(([k, label], i) => {
@@ -1913,38 +2009,11 @@ function drawCard() {
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-
-    ctx.font = fontSpec;
-    const labelW = ctx.measureText(label).width;
-    const labelEndX = labelX + labelW + colGap;
-
-    const tone = k === 'status' ? statusTone(val) : '';
-
-    let valueX = defaultValueX;
-    let maxValueW = maxDefaultValueW;
-
-    if (k === 'host') {
-      ctx.font = fontSpec;
-      const fullW = ctx.measureText(val).width;
-      if (fullW > maxDefaultValueW) {
-        const minGap = 14;
-        const extendedX = Math.max(labelX, Math.min(defaultValueX, rightEdge - fullW));
-        valueX = extendedX;
-        maxValueW = rightEdge - valueX;
-
-        if (valueX < labelEndX - minGap) {
-          ctx.fillStyle = palette.bg;
-          ctx.fillRect(pad + 2, y + 2, w - pad * 2 - 4, rowH - 4);
-          valueX = labelEndX;
-          maxValueW = rightEdge - valueX;
-        }
-      }
-    }
-
     ctx.font = fontSpec;
     ctx.fillStyle = palette.accent;
     ctx.fillText(label, labelX, y + rowH / 2);
 
+    const tone = k === 'status' ? statusTone(val) : '';
     ctx.fillStyle = tone === 'ok'
       ? palette.ok
       : tone === 'trial'
@@ -1953,11 +2022,29 @@ function drawCard() {
           ? palette.danger
           : '#ffffff';
 
+    const labelRight = labelX + (labelWidths.get(k) || maxLabelW);
+    const minValueX = Math.ceil(labelRight + minGap);
+    let valueX = defaultValueX;
+    let maxValueW = rightEdge - valueX;
+
     let valueSize = baseSize;
     ctx.font = `700 ${valueSize}px ${fontFamily}`;
-    while (valueSize > 56 && ctx.measureText(val).width > maxValueW) {
+    let measuredW = ctx.measureText(val).width;
+
+    if (measuredW > maxValueW && minValueX < defaultValueX) {
+      const shiftedX = Math.max(minValueX, rightEdge - measuredW);
+      valueX = Math.min(defaultValueX, shiftedX);
+      maxValueW = rightEdge - valueX;
+    }
+
+    while (valueSize > 44 && ctx.measureText(val).width > maxValueW) {
       valueSize -= 2;
       ctx.font = `700 ${valueSize}px ${fontFamily}`;
+      measuredW = ctx.measureText(val).width;
+      if (measuredW > maxValueW && minValueX < valueX) {
+        valueX = Math.max(minValueX, rightEdge - measuredW);
+        maxValueW = rightEdge - valueX;
+      }
     }
 
     if (ctx.measureText(val).width > maxValueW) {
@@ -1981,6 +2068,64 @@ function drawCard() {
   ctx.roundRect(pad, bodyTop, w - pad * 2, bodyH, 28);
   ctx.stroke();
   ctx.restore();
+
+  // QR footer (PNG only)
+  const footerTop = bodyTop + bodyH + gap;
+  ctx.fillStyle = palette.bg;
+  ctx.strokeStyle = palette.line;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(pad, footerTop, w - pad * 2, footerH, 28);
+  ctx.fill();
+  ctx.stroke();
+
+  const qrSize = footerH - 28;
+  const qrY = footerTop + (footerH - qrSize) / 2;
+  const textLeft = pad + 36;
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = `800 38px ${fontFamily}`;
+  const titleW = ctx.measureText('INVITE FRIENDS & FAMILY').width;
+
+  const maxAllowedTextW = (w - pad - 24 - qrSize - 24) - textLeft;
+  let urlSize = 36;
+  ctx.font = `700 ${urlSize}px ${fontFamily}`;
+  while (urlSize > 22 && ctx.measureText(DISCORD_INVITE_URL).width > maxAllowedTextW) {
+    urlSize -= 2;
+    ctx.font = `700 ${urlSize}px ${fontFamily}`;
+  }
+  const urlW = ctx.measureText(DISCORD_INVITE_URL).width;
+
+  ctx.font = `600 24px ${fontFamily}`;
+  const noteW = ctx.measureText('Earn credit toward your next renewal').width;
+
+  const textRight = textLeft + Math.max(titleW, urlW, noteW);
+  const spaceRight = w - pad;
+  const centeredQrX = Math.round(textRight + (spaceRight - textRight - qrSize) / 2);
+  const qrX = Math.min(w - pad - 18 - qrSize, Math.max(textRight + 24, centeredQrX));
+
+  ctx.fillStyle = palette.accent;
+  ctx.font = `800 38px ${fontFamily}`;
+  ctx.fillText('INVITE FRIENDS & FAMILY', textLeft, footerTop + 62);
+
+  ctx.fillStyle = '#fcfaf3';
+  ctx.font = `700 ${urlSize}px ${fontFamily}`;
+  ctx.fillText(DISCORD_INVITE_URL, textLeft, footerTop + 126);
+
+  ctx.fillStyle = palette.muted || '#a4986c';
+  ctx.font = `600 24px ${fontFamily}`;
+  ctx.fillText('Earn credit toward your next renewal', textLeft, footerTop + 188);
+
+  const qrMatrix = makeQrMatrix(DISCORD_INVITE_URL);
+  if (qrMatrix) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(qrX, qrY, qrSize, qrSize, 12);
+    ctx.clip();
+    drawQrOnCanvas(ctx, qrMatrix, qrX, qrY, qrSize, 2);
+    ctx.restore();
+  }
 
   ctx.strokeStyle = palette.accent;
   ctx.lineWidth = 6;
@@ -2164,6 +2309,7 @@ $('check').onclick = async () => {
       expSec: Number.isFinite(expSec) && expSec > 0 ? expSec : null
     };
 
+    saveRecent({ host: resolvedHost, username, password, theme: currentTheme });
     render();
     $('busy').textContent = '';
   } catch (err) {
@@ -2378,7 +2524,17 @@ $('downloadPng').onclick = downloadCardPng;
 
 savedDefaultTheme = readSavedDefault();
 applyTheme(savedDefaultTheme || 'otg');
+$('maskAllBtn').onclick = () => {
+  const allMasked = obscuredFields.host && obscuredFields.username && obscuredFields.password;
+  const next = !allMasked;
+  obscuredFields.host = next;
+  obscuredFields.username = next;
+  obscuredFields.password = next;
+  render();
+};
+
 initTimezoneSelect();
+renderRecent();
 syncDomainExpiryUI();
 </script>
 </body>
