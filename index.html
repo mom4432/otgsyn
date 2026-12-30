@@ -574,11 +574,11 @@
   }
 
   .countdown-pill {
-    font-size: 11px;
+    font-size: 15px;
     font-weight: 700;
-    padding: 3px 9px;
+    padding: 4px 13px;
     border-radius: 999px;
-    border: 1px solid currentColor;
+    border: 1.5px solid currentColor;
     white-space: nowrap;
   }
   .countdown-pill.status-ok { color: var(--ok); }
@@ -642,6 +642,11 @@
     min-width: 0;
   }
 
+  .row-right:has(.countdown-pill) {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
   .row-input {
     width: 100%;
     min-width: 0;
@@ -653,6 +658,11 @@
     font-weight: 700;
     font-size: clamp(16px, 3.1vw, 28px);
     line-height: 1.2;
+  }
+
+  .row-right:has(.countdown-pill) .row-input {
+    width: auto;
+    flex: 0 1 auto;
   }
 
   .row-input:hover {
@@ -705,12 +715,19 @@
       justify-content: flex-start;
       gap: 6px;
     }
+    .sheet .row-right:has(.countdown-pill) {
+      gap: 6px;
+    }
     .sheet .row-input {
       flex: 1 1 140px;
       min-width: 112px;
+      width: 100%;
     }
     .sheet .countdown-pill {
       flex: 0 0 auto;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-width: 1px;
     }
     .sheet .row-label {
       font-size: 13px;
