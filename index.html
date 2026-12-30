@@ -93,7 +93,7 @@
   .panel-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 10px;
     flex-wrap: nowrap;
     margin-bottom: 12px;
@@ -113,7 +113,8 @@
   .theme-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    gap: 10px;
     flex-wrap: nowrap;
     flex-shrink: 0;
     max-width: 100%;
@@ -125,7 +126,7 @@
 
   .theme-bar {
     display: flex;
-    gap: 6px;
+    gap: 10px;
     flex-wrap: nowrap;
   }
 
@@ -722,13 +723,16 @@
       padding: 2px 4px;
     }
     .mask-toggle { flex: 0 0 32px; width: 32px; height: 30px; min-height: 30px; font-size: 12px; }
+    .theme-controls, .theme-bar { gap: 8px; }
+    .theme-btn, .star-btn { min-height: 34px; padding: 0 10px; }
+    .star-btn { width: 34px; padding: 0; }
   }
 </style>
 </head>
 <body>
 <main>
   <section class="panel">
-    <div class="panel-head" style="justify-content:flex-start;">
+    <div class="panel-head">
       <div class="theme-controls">
         <div class="theme-bar" role="group" aria-label="Service theme">
           <button class="theme-btn" type="button" data-theme-choice="otg" aria-pressed="true" aria-label="OTG" title="OTG">🛡️</button>
