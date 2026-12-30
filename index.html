@@ -769,12 +769,6 @@
     <div id="busy"></div>
     <div id="error"></div>
 
-    <div id="recentBar" class="recent-bar" hidden>
-      <span class="recent-label">Recent (this tab):</span>
-      <div id="recentList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-      <button id="wipeRecent" class="wipe-btn" type="button">Wipe</button>
-    </div>
-
   </section>
 
   <section class="panel" id="result" hidden>
@@ -864,6 +858,14 @@
     </div>
 
     <canvas id="card" width="1280" height="1404" hidden></canvas>
+  </section>
+
+  <section class="panel" id="recentBar" hidden>
+    <div class="recent-bar" style="margin-top:0;padding-top:0;border-top:0;">
+      <span class="recent-label">Recent (this tab):</span>
+      <div id="recentList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <button id="wipeRecent" class="wipe-btn" type="button">Wipe</button>
+    </div>
   </section>
 </main>
 
@@ -2522,8 +2524,8 @@ $('copyPng').onclick = async () => {
 
 $('downloadPng').onclick = downloadCardPng;
 
-savedDefaultTheme = readSavedDefault();
-applyTheme(savedDefaultTheme || 'otg');
+savedDefaultTheme = 'otg';
+applyTheme('otg');
 $('maskAllBtn').onclick = () => {
   const allMasked = obscuredFields.host && obscuredFields.username && obscuredFields.password;
   const next = !allMasked;
