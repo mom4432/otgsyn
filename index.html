@@ -215,6 +215,36 @@
 
   .link-btn:hover { color: var(--accent); }
 
+  .host-meta-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    opacity: 0.75;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 0 2px;
+    min-height: 34px;
+  }
+
+  .host-meta-toggle::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .host-meta-toggle:hover {
+    color: var(--text);
+    opacity: 1;
+    text-decoration: none;
+  }
+
   .note-tabs {
     gap: 6px;
     margin: 8px 0 10px;
@@ -371,24 +401,26 @@
     margin-top: 8px;
   }
 
-  .host-exp-line {
+  #hostExpLine {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 6px;
-    font-size: 12px;
+    justify-content: center;
+    gap: 6px;
+    margin: -4px 0 8px;
+    font-size: 11px;
+    line-height: 1.35;
     color: var(--muted);
   }
 
-  .host-exp-line a {
-    color: var(--accent);
-    text-decoration: none;
-    font-weight: 700;
+  #hostExpLine a {
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
-  .host-exp-line a:hover {
-    text-decoration: underline;
+  #hostExpLine a:hover {
+    color: var(--text);
   }
 
   textarea {
@@ -736,6 +768,8 @@
     .panel { border-width: 2px; border-radius: 18px; padding: 14px; margin: 12px 0; }
     .grid { grid-template-columns: 1fr; }
     .tabs button, .actions button, .check-pair button { flex: 1 1 auto; }
+    .result-top { flex-direction: column; align-items: stretch; gap: 8px; }
+    .result-top button { width: 100%; flex: 0 0 auto; }
     .card-frame { border-width: 2px; border-radius: 18px; padding: 10px; gap: 10px; }
     .card-header { border-radius: 14px; padding: 12px 12px; font-size: clamp(25px, 7.2vw, 34px); }
     .sheet { border-radius: 14px; }
@@ -774,9 +808,10 @@
       padding: 2px 4px;
     }
     .mask-toggle { flex: 0 0 32px; width: 32px; height: 30px; min-height: 30px; font-size: 12px; }
-    .theme-controls, .theme-bar { gap: 8px; }
-    .theme-btn, .star-btn { min-height: 34px; padding: 0 10px; }
-    .star-btn { width: 34px; padding: 0; }
+    .theme-controls, .theme-bar { gap: 6px; }
+    .theme-btn, .star-btn { min-height: 32px; padding: 0 8px; font-size: 14px; }
+    .star-btn { width: 32px; padding: 0; }
+    .host-meta-toggle { font-size: 10.5px; min-height: 32px; }
   }
 </style>
 </head>
@@ -794,15 +829,18 @@
         <button id="starDefault" class="star-btn" type="button" aria-pressed="false" aria-label="Set default theme" title="Set current theme as default on open">
           <span id="starIcon">☆</span>
         </button>
+        <button id="hostMetaToggle" type="button" class="link-btn host-meta-toggle" aria-expanded="false" aria-controls="hostExpLine">exp/whois</button>
       </div>
+    </div>
+
+    <div id="hostExpLine" hidden>
+      <span id="hostExpText">Expires On: —</span>
+      <span aria-hidden="true">·</span>
+      <a id="hostWhoisLink" href="https://www.whois.com/whois/" target="_blank" rel="noopener noreferrer">WHOIS</a>
     </div>
 
     <select id="hostSelect" aria-label="Host URL"></select>
     <input id="hostCustom" class="host-custom" value="" placeholder="https://your-provider.com" aria-label="Custom host URL" hidden>
-    <div id="hostExpLine" class="host-exp-line">
-      <span id="hostExpText">Domain expiry: —</span>
-      <a id="hostWhoisLink" href="https://www.whois.com/whois/" target="_blank" rel="noopener noreferrer">WHOIS</a>
-    </div>
 
     <div class="mode-tabs" role="tablist" aria-label="Input mode">
       <button id="tabM3u" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="m3uMode">Paste Info</button>
@@ -1416,6 +1454,7 @@ $('resetServiceNotes').onclick = () => {
 const DOMAIN_EXP_CACHE_KEY = 'line_checker_domain_exp_v1';
 const DOMAIN_EXP_TTL_MS = 24 * 60 * 60 * 1000;
 const domainExpInflight = new Map();
+let rdapSeq = 0;
 
 function registrableDomain(rawHost) {
   const trimmed = String(rawHost || '').trim();
@@ -1443,7 +1482,10 @@ function writeDomainExpCache(cache) {
   } catch {}
 }
 
-function syncDomainExpiryUI() {
+async function syncDomainExpiryUI() {
+  const line = $('hostExpLine');
+  if (!line || line.hidden) return;
+
   const rawHost = getHostValue();
   const domain = registrableDomain(rawHost);
   const link = $('hostWhoisLink');
@@ -1452,7 +1494,7 @@ function syncDomainExpiryUI() {
 
   if (!domain) {
     link.href = 'https://www.whois.com/whois/';
-    textEl.textContent = 'Domain expiry: —';
+    textEl.textContent = 'Expires On: —';
     return;
   }
 
@@ -1463,16 +1505,18 @@ function syncDomainExpiryUI() {
   if (hit && Date.now() - hit.checkedAt < DOMAIN_EXP_TTL_MS) {
     textEl.textContent = hit.expiry
       ? `Expires On: ${hit.expiry}`
-      : `Expires On: N/A (${domain})`;
+      : 'Expires On: —';
     return;
   }
 
   if (domainExpInflight.has(domain)) {
-    textEl.textContent = `Expires On: checking ${domain}...`;
+    textEl.textContent = 'Expires On: checking…';
+    await domainExpInflight.get(domain);
     return;
   }
 
-  textEl.textContent = `Expires On: checking ${domain}...`;
+  const seq = ++rdapSeq;
+  textEl.textContent = 'Expires On: checking…';
   const promise = (async () => {
     let expiry = null;
     try {
@@ -1495,15 +1539,22 @@ function syncDomainExpiryUI() {
     writeDomainExpCache(nextCache);
     domainExpInflight.delete(domain);
 
-    populateHostSelect(currentTheme, getHostValue(), hostSelectionSource);
-    syncDomainExpiryUI();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { if (account) drawCard(); });
+    if (seq === rdapSeq && !line.hidden) {
+      textEl.textContent = expiry ? `Expires On: ${expiry}` : 'Expires On: —';
     }
   })();
 
   domainExpInflight.set(domain, promise);
+  await promise;
 }
+
+$('hostMetaToggle').onclick = () => {
+  const line = $('hostExpLine');
+  const nextHidden = !line.hidden;
+  line.hidden = nextHidden;
+  $('hostMetaToggle').setAttribute('aria-expanded', String(!nextHidden));
+  if (!nextHidden) syncDomainExpiryUI();
+};
 
 function populateHostSelect(themeKey, preferredHost = '', source = 'default') {
   const palette = THEMES[themeKey];
@@ -1588,7 +1639,7 @@ $('hostSelect').onchange = () => {
     syncHostInputUI();
     drawCard();
   }
-  syncDomainExpiryUI();
+  if (!$('hostExpLine').hidden) syncDomainExpiryUI();
 };
 
 $('hostCustom').addEventListener('input', () => {
@@ -1598,7 +1649,7 @@ $('hostCustom').addEventListener('input', () => {
     syncHostInputUI();
     drawCard();
   }
-  syncDomainExpiryUI();
+  if (!$('hostExpLine').hidden) syncDomainExpiryUI();
 });
 
 function readSavedDefault() {
@@ -1638,6 +1689,7 @@ function applyTheme(name, preferredHost = '', source = 'default') {
   syncStarUI();
   syncCardHeaderUI();
   if (notesOpen) syncNoteTabsUI();
+  if (!$('hostExpLine').hidden) syncDomainExpiryUI();
   if (account) {
     syncHostInputUI();
     drawCard();
@@ -2409,6 +2461,8 @@ $('check').onclick = async () => {
 $('clear').onclick = () => {
   populateHostSelect(currentTheme, '', 'default');
   $('hostCustom').value = '';
+  $('hostExpLine').hidden = true;
+  $('hostMetaToggle').setAttribute('aria-expanded', 'false');
   $('m3u').value = '';
   $('username').value = '';
   $('password').value = '';
@@ -2606,7 +2660,6 @@ $('maskAllBtn').onclick = () => {
 
 initTimezoneSelect();
 renderRecent();
-syncDomainExpiryUI();
 </script>
 </body>
 </html>
