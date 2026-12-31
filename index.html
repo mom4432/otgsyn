@@ -21,6 +21,11 @@
     --ok: #38e56b;
     --trial: #ff9f43;
     --danger: #ff7b89;
+    --copy-bg: #ffd43b;
+    --copy-bg-hover: #ffe066;
+    --copy-border: #ffd43b;
+    --copy-border-hover: #ffe066;
+    --copy-text: #060502;
   }
 
   [data-theme="synergy"] {
@@ -35,6 +40,11 @@
     --ok: #38e56b;
     --trial: #ff9f43;
     --danger: #ff7b89;
+    --copy-bg: #00f0ff;
+    --copy-bg-hover: #4df5ff;
+    --copy-border: #00f0ff;
+    --copy-border-hover: #4df5ff;
+    --copy-text: #020506;
   }
 
   [data-theme="unicron"] {
@@ -49,6 +59,11 @@
     --ok: #38e56b;
     --trial: #ff9f43;
     --danger: #ff9eb0;
+    --copy-bg: #ff4d6d;
+    --copy-bg-hover: #ff708a;
+    --copy-border: #ff4d6d;
+    --copy-border-hover: #ff708a;
+    --copy-text: #070203;
   }
 
   [data-theme="phantom"] {
@@ -63,6 +78,11 @@
     --ok: #38e56b;
     --trial: #ff9f43;
     --danger: #ff7b89;
+    --copy-bg: #e2e8f0;
+    --copy-bg-hover: #f8fafc;
+    --copy-border: #e2e8f0;
+    --copy-border-hover: #f8fafc;
+    --copy-text: #040608;
   }
 
   * { box-sizing: border-box; }
@@ -264,7 +284,7 @@
     font-size: 13px;
     cursor: pointer;
     touch-action: manipulation;
-    transition: opacity 0.15s ease, background-color 0.15s ease;
+    transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   }
 
   button:disabled {
@@ -295,6 +315,20 @@
   .action-btn:hover:not(:disabled) {
     background: #2a3444;
     border-color: #7c8ca5;
+  }
+
+  .copy-btn {
+    background: var(--copy-bg);
+    color: var(--copy-text);
+    border: 1px solid var(--copy-border);
+    min-width: 156px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .copy-btn:hover:not(:disabled) {
+    background: var(--copy-bg-hover);
+    border-color: var(--copy-border-hover);
   }
 
   .cal-cta {
@@ -806,8 +840,8 @@
 
   <section class="panel" id="result" hidden>
     <div class="actions result-top">
-      <button class="action-btn" id="copyTxt" type="button">COPY TEXT</button>
-      <button class="action-btn" id="copyPng" type="button">COPY IMAGE</button>
+      <button class="copy-btn" id="copyTxt" type="button">COPY TEXT</button>
+      <button class="copy-btn" id="copyPng" type="button">COPY IMAGE</button>
       <button class="secondary" id="maskAllBtn" type="button">MASK ALL</button>
     </div>
 
@@ -1010,21 +1044,25 @@ function defaultNotesForTheme(themeKey) {
   const renew = url ? `[**"Renew Subscription"**](${url})` : '**"Renew Subscription"**';
 
   if (themeKey === 'otg') {
-    const activeFooter = `https://discord.com/channels/1452779897364807832/1495315887971111003\nhttps://discord.com/channels/1452779897364807832/1551104791550369794\nhttps://discord.com/channels/1452779897364807832/1483623853875003443\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
+    const otgBuy = '[**"Buy Subscription"**](https://discord.com/channels/1452779897364807832/1452885694799417444)';
+    const otgRenew = '[**"Renew Subscription"**](https://discord.com/channels/1452779897364807832/1452885694799417444)';
+    const trialFooter = `https://discord.com/channels/1452779897364807832/1529477144323952640\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\nhttps://discord.com/channels/1452779897364807832/1487766841161023619\n\nhttps://discord.com/channels/1452779897364807832/1463505106988175421 🎉`;
+    const activeFooter = `https://discord.com/channels/1452779897364807832/1495315887971111003\nhttps://discord.com/channels/1452779897364807832/1551104791550369794\nhttps://discord.com/channels/1452779897364807832/1483623853875003443\n\nhttps://discord.com/channels/1452779897364807832/1573839715763879946\n\nhttps://discord.com/channels/1452779897364807832/1483055080650313841\nhttps://discord.com/channels/1452779897364807832/1494284516750135396\nhttps://discord.com/channels/1452779897364807832/1495470028634591415\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
     return {
-      trial: `**Note:** Trial Access - Click ${buy} anytime to activate a full sub. Enjoy!`,
+      trial: `**Note:** Trial Access - Ready to lock in your spot? Click ${otgBuy} whenever you're set - no need to wait for the trial to end.\n\n${trialFooter}`,
       expired: `**Note:** Expired - Click ${renew} to renew. Thanks for being with us!`,
       expiring: `**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!`,
-      active: `**Note:** Renew 1 to 2 days before expiry via ${renew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`,
+      active: `**Note:** Renew 1 to 2 days before expiry via ${otgRenew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`,
       custom: `**Note:** Custom note for {host} ({status}).`,
       none: ''
     };
   }
 
   if (themeKey === 'synergy') {
-    const activeFooter = `https://discord.com/channels/1452779897364807832/1538282184077475960\nhttps://discord.com/channels/1452779897364807832/1569686720985698334\nhttps://discord.com/channels/1452779897364807832/1539982736276586626\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
+    const trialFooter = `https://discord.com/channels/1452779897364807832/1529477144323952640\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\nhttps://discord.com/channels/1452779897364807832/1487766841161023619\n\nhttps://discord.com/channels/1452779897364807832/1463505106988175421 🎉`;
+    const activeFooter = `https://discord.com/channels/1452779897364807832/1538282184077475960\nhttps://discord.com/channels/1452779897364807832/1569686720985698334\nhttps://discord.com/channels/1452779897364807832/1539982736276586626\n\nhttps://discord.com/channels/1452779897364807832/1573839715763879946\n\nhttps://discord.com/channels/1452779897364807832/1494284516750135396\nhttps://discord.com/channels/1452779897364807832/1495470028634591415\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
     return {
-      trial: `**Note:** Trial Access - Click ${buy} anytime to activate a full sub. Enjoy!`,
+      trial: `**Note:** Trial Access - Ready to lock in your spot? Click ${buy} whenever you're set - no need to wait for the trial to end.\n\n${trialFooter}`,
       expired: `**Note:** Expired - Click ${renew} to renew. Thanks for being with us!`,
       expiring: `**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!`,
       active: `**Note:** Renew 1 to 2 days before expiry via ${renew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`,
@@ -1203,7 +1241,6 @@ function showToast(msg, durationMs = 2400, tone = '') {
     }, 200);
   }, durationMs);
 }
-
 
 function isValidTz(tz) {
   try {
@@ -2556,8 +2593,8 @@ $('copyPng').onclick = async () => {
 
 $('downloadPng').onclick = downloadCardPng;
 
-savedDefaultTheme = 'otg';
-applyTheme('otg');
+savedDefaultTheme = readSavedDefault() || 'otg';
+applyTheme(savedDefaultTheme);
 $('maskAllBtn').onclick = () => {
   const allMasked = obscuredFields.host && obscuredFields.username && obscuredFields.password;
   const next = !allMasked;
