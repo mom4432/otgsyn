@@ -976,7 +976,7 @@
 
 <script>
 const DEFAULT_THEME_KEY = 'line_checker_default_theme';
-const NOTE_TEMPLATES_KEY = 'line_checker_note_templates_v1';
+const NOTE_TEMPLATES_KEY = 'line_checker_note_templates_v2';
 const TZ_STORAGE_KEY = 'f404_user_tz_v1';
 const SESSION_KEY = 'f404_recent_checks_v1';
 const DISCORD_INVITE_URL = 'https://discord.gg/Hgect9NTZ2';
@@ -1076,6 +1076,13 @@ const THEMES = {
   }
 };
 
+function toSubtext(text) {
+  return String(text || '')
+    .split('\n')
+    .map(line => (line.trim() ? `-# ${line}` : ''))
+    .join('\n');
+}
+
 function defaultNotesForTheme(themeKey) {
   const url = THEMES[themeKey]?.ticketUrl || '';
   const buy = url ? `[**"Buy Subscription"**](${url})` : '**"Buy Subscription"**';
@@ -1087,11 +1094,11 @@ function defaultNotesForTheme(themeKey) {
     const trialFooter = `https://discord.com/channels/1452779897364807832/1529477144323952640\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\nhttps://discord.com/channels/1452779897364807832/1487766841161023619\n\nhttps://discord.com/channels/1452779897364807832/1463505106988175421 🎉`;
     const activeFooter = `https://discord.com/channels/1452779897364807832/1495315887971111003\nhttps://discord.com/channels/1452779897364807832/1551104791550369794\nhttps://discord.com/channels/1452779897364807832/1483623853875003443\n\nhttps://discord.com/channels/1452779897364807832/1573839715763879946\n\nhttps://discord.com/channels/1452779897364807832/1483055080650313841\nhttps://discord.com/channels/1452779897364807832/1494284516750135396\nhttps://discord.com/channels/1452779897364807832/1495470028634591415\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
     return {
-      trial: `**Note:** Trial Access - Ready to lock in your spot? Click ${otgBuy} whenever you're set - no need to wait for the trial to end.\n\n${trialFooter}`,
-      expired: `**Note:** Expired - Click ${renew} to renew. Thanks for being with us!`,
-      expiring: `**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!`,
-      active: `**Note:** Renew 1 to 2 days before expiry via ${otgRenew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`,
-      custom: `**Note:** Custom note for {host} ({status}).`,
+      trial: toSubtext(`**Note:** Trial Access - Ready to lock in your spot? Click ${otgBuy} whenever you're set - no need to wait for the trial to end.\n\n${trialFooter}`),
+      expired: toSubtext(`**Note:** Expired - Click ${renew} to renew. Thanks for being with us!`),
+      expiring: toSubtext(`**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!`),
+      active: toSubtext(`**Note:** Renew within 7 days before expiry via ${otgRenew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`),
+      custom: toSubtext(`**Note:** Custom note for {host} ({status}).`),
       none: ''
     };
   }
@@ -1100,21 +1107,21 @@ function defaultNotesForTheme(themeKey) {
     const trialFooter = `https://discord.com/channels/1452779897364807832/1529477144323952640\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\nhttps://discord.com/channels/1452779897364807832/1487766841161023619\n\nhttps://discord.com/channels/1452779897364807832/1463505106988175421 🎉`;
     const activeFooter = `https://discord.com/channels/1452779897364807832/1538282184077475960\nhttps://discord.com/channels/1452779897364807832/1569686720985698334\nhttps://discord.com/channels/1452779897364807832/1539982736276586626\n\nhttps://discord.com/channels/1452779897364807832/1573839715763879946\n\nhttps://discord.com/channels/1452779897364807832/1494284516750135396\nhttps://discord.com/channels/1452779897364807832/1495470028634591415\n\nWhenever you’ve had a chance to try things out, we’d really appreciate a quick review! No rush, and feel free to drop another if you’ve left one before.\nhttps://discord.com/channels/1112441707523473601/1112705923371245578\nhttps://discord.com/channels/1452779897364807832/1480474917186048068\n(Just ignore the first one if it says 'no access'!) Thanks so much! 🙏`;
     return {
-      trial: `**Note:** Trial Access - Ready to lock in your spot? Click ${buy} whenever you're set - no need to wait for the trial to end.\n\n${trialFooter}`,
-      expired: `**Note:** Expired - Click ${renew} to renew. Thanks for being with us!`,
-      expiring: `**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!`,
-      active: `**Note:** Renew 1 to 2 days before expiry via ${renew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`,
-      custom: `**Note:** Custom note for {host} ({status}).`,
+      trial: toSubtext(`**Note:** Trial Access - Ready to lock in your spot? Click ${buy} whenever you're set - no need to wait for the trial to end.\n\n${trialFooter}`),
+      expired: toSubtext(`**Note:** Expired - Click ${renew} to renew. Thanks for being with us!`),
+      expiring: toSubtext(`**Note:** Expiring Soon ({expiry}) - Renew via ${renew} anytime to avoid downtime. All the best!`),
+      active: toSubtext(`**Note:** Renew within 7 days before expiry via ${renew} to avoid downtime. Thanks for being with us!\n\n${activeFooter}`),
+      custom: toSubtext(`**Note:** Custom note for {host} ({status}).`),
       none: ''
     };
   }
 
   return {
-    trial: `**Note:** Trial access - click ${buy} to activate a full sub.`,
-    expired: `**Note:** Expired - hit ${renew} to renew.`,
-    expiring: `**Note:** Expiring soon ({expiry}) - renew via ${renew} to avoid downtime.`,
-    active: `**Note:** Renew 1–2 days before expiry via ${renew} to avoid downtime.`,
-    custom: `**Note:** Custom note for {host} ({status}).`,
+    trial: toSubtext(`**Note:** Trial access - click ${buy} to activate a full sub.`),
+    expired: toSubtext(`**Note:** Expired - hit ${renew} to renew.`),
+    expiring: toSubtext(`**Note:** Expiring soon ({expiry}) - renew via ${renew} to avoid downtime.`),
+    active: toSubtext(`**Note:** Renew within 7 days of expiry via ${renew} to avoid downtime.`),
+    custom: toSubtext(`**Note:** Custom note for {host} ({status}).`),
     none: ''
   };
 }
